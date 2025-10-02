@@ -403,14 +403,6 @@ ex:myService a dcat:DataService;
     dcterms:title "My data service";
     sh:shapesGraph ex:myShapesGraph.
 
-ex:myShape a sh:NodeShape;
-    sh:targetClass ex:MyClass;
-    sh:property [
-        sh:path ex:myProperty;
-        sh:datatype xsd:string;
-        sh:minCount 1;
-    ].
-
 ex:myShapesGraph {
     ex:myShape a sh:NodeShape;
         sh:targetClass ex:MyClass;
