@@ -41,7 +41,7 @@ Abstract: This specification defines an algorithm and the logical processes for 
 </pre>
 
 # Introduction # {#introduction}
-LINKEDDATAPATTERNS
+
 The DCAT Application Profile for data portals (DCAT-AP) [[!DCAT-AP]] is the [official standard in Europe](https://interoperable-europe.ec.europa.eu/collection/semic-support-centre/solution/dcat-application-profile-data-portals-europe) 
 for describing datasets and data services in catalogues on the Web. 
 It provides a common model that enables interoperability across data portals, making it easier to publish and share metadata consistently. 
@@ -101,6 +101,11 @@ Within this document, the following namespace prefix bindings are used:
             <td>sh:</td>
             <td>http://www.w3.org/ns/shacl#</td>
             <td>[[!SHACL]]</td>
+        </tr>
+        <tr>
+            <td>skos:</td>
+            <td>http://www.w3.org/2004/02/skos/core#</td>
+            <td>[[SKOS-REFERENCE]]</td>
         </tr>
         <tr>
             <td>xsd:</td>
