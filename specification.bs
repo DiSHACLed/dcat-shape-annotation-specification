@@ -65,7 +65,7 @@ Abstract: This specification defines an algorithm and the logical processes for 
     }
 </style>
 
-<script type='text/javascript'>
+<script>
     function showExample(ex, idx) {
         const wrapper = document.querySelector(`#example-${ex}`);
         const examples = wrapper.querySelectorAll(".tab-content");
