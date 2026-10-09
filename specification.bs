@@ -4,6 +4,7 @@ Shortname: DiSHACLed-Discovery
 Level: 1
 Status: LD
 Markup Shorthands: markdown yes
+Default Biblio Status: snapshot
 URL: https://dishacled.github.io/discovery-specification/
 Repository: https://github.com/DiSHACLed/discovery-specification/
 Editor: Julián Rojas, Ghent University - imec http://idlab.ugent.be/, julianandres.rojasmelendez@ugent.be
@@ -41,6 +42,13 @@ Abstract: This specification defines an algorithm and the logical processes for 
 </pre>
 
 <style>
+  pre.mermaid svg {
+    max-width: 100%;
+    height: auto;
+  }
+</style>
+
+<style>
     
     .example-tabs { 
         border: 2px solid #ccc;
@@ -76,6 +84,20 @@ Abstract: This specification defines an algorithm and the logical processes for 
     }
 </script>
 
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({
+    startOnLoad: true,
+    // Emit pixel sizes rather than width="100%": a <figure> shrink-wraps its content, so a
+    // percentage width has nothing to resolve against and every diagram collapses to 300px.
+    class: { useMaxWidth: false, hideEmptyMembersBox: true },
+    sequence: { useMaxWidth: false },
+    // Mermaid 11's class-diagram renderer reads useMaxWidth from the *state* section
+    // (getConfig().state), not from `class`. Keep both until upstream fixes it.
+    state: { useMaxWidth: false },
+  });
+</script>
+
 # Introduction # {#introduction}
 
 The DCAT Application Profile for data portals (DCAT-AP) [[!DCAT-AP]] is the [official standard in Europe](https://interoperable-europe.ec.europa.eu/collection/semic-support-centre/solution/dcat-application-profile-data-portals-europe) 
@@ -96,7 +118,7 @@ and (ii) an algorithm for automated discovery and selection of [=resources=] ove
 based on formal input constraints expressed as either:
 
 - a [[!SHACL]] shape, describing the expected structure and semantics of the data, or
-- a [[!SPARQL-QUERY]], representing the information needs directly.
+- a [[!SPARQL11-QUERY]], representing the information needs directly.
 
 By enabling discovery through such formal specifications, the proposed approach allows clients 
 to automatically determine the relevance of available resources, thereby supporting machine-to-machine interoperability. 
@@ -178,6 +200,10 @@ The extensions are designed to be minimal and compatible with existing DCAT-AP p
 Note: The [[#logical-flow]] and related [[#algorithm]] are designed to support all the following data model extensions.
 In the presence of more than one alternative, a [=discovery=] [=client=] will not prioritise any of them and should treat them as a logical OR relation.
 
+Note: A [=shape=] linked to a [=resource=] may declare [[SHACL]] targets, such as `sh:targetClass`, to state which nodes
+of the resource's data it describes. A [=discovery=] [=client=] takes them into account ([[#algorithm]]): a shape with
+targets describes the nodes of its targets only, while a shape without targets is taken to describe any node.
+
 ## Relating to shapes via `dcterms:conformsTo` ## {#conforms-to}
 
 In this approach we establish the use of the existing property `dcterms:conformsTo` [[!DCTERMS]], 
@@ -193,11 +219,30 @@ beyond the informal suggestion to link to relevant standards, understood as inst
 
 **Figure 1** shows how any kind of RDF [=resource=] that has been declared in a [=catalog=], may be linked to a related [=shape=] via `dcterms:conformsTo`.
 
-<figure>
+<figure id="figure-1">
     <figcaption>
         DCAT Resources linked to a SHACL shape via `dcterms:conformsTo`. 
     </figcaption>
-    <object type='image/svg+xml' data='img/figure-1.svg' width='700'></object>
+<xmp class=mermaid>
+classDiagram
+  direction TB
+  class Dataset["dcat:Dataset"]:::dcat
+  class Distribution["dcat:Distribution"]:::dcat
+  class DataService["dcat:DataService"]:::dcat
+  class Resource["dcat:Resource"]:::dcat
+  class NodeShape["sh:NodeShape"]:::shacl
+
+  Dataset --> Distribution : dcat#58;distribution
+  Distribution --> DataService : dcat#58;accessService
+  DataService --> Dataset : dcat#58;servesDataset
+  Dataset --|> Resource
+  DataService --|> Resource
+  Distribution --> NodeShape : dcterms#58;conformsTo
+  Resource --> NodeShape : dcterms#58;conformsTo
+
+  classDef dcat fill:#ffe6cc,stroke:#d79b00
+  classDef shacl fill:#dae8fc,stroke:#6c8ebf
+</xmp>
 </figure>
 
 **Example 1** shows corresponding RDF representations for a [=dataset=], [=distribution=], and [=data service=], respectively linked to their [=shapes=].
@@ -274,7 +319,7 @@ beyond the informal suggestion to link to relevant standards, understood as inst
 </div>
 
 Note: A related [=shape=] to a [=data service=] could be referring to the constraints of either the input or output data (or both) of such service.
-Via the `dcterms:conformsTo` property, no distinction can be made about the role of a related shape 
+Via the `dcterms:conformsTo` property and under RDF v1.1, no distinction can be made about the role of a related shape
 (see [[#qualified-relation]] for an alternative where it is possible). 
 However, linking multiple shapes to a data service should not entail any conflicts for the [=discovery=] process, 
 given its inclusive nature based on a logical OR operation. 
@@ -297,11 +342,33 @@ No further guidelines nor usage notes are given for `dcat:qualifiedRelation` and
 
 **Figure 2** shows how a shape can be linked to any type of resource using the `dcat:qualifiedRelation` property.
 
-<figure>
+<figure id="figure-2">
     <figcaption>
         DCAT Resources linked to a SHACL shape via `dcat:qualifiedRelation`. 
     </figcaption>
-    <object type='image/svg+xml' data='img/figure-2.svg' width='700'></object>
+<xmp class=mermaid>
+classDiagram
+  direction TB
+  class Dataset["dcat:Dataset"]:::dcat
+  class DataService["dcat:DataService"]:::dcat
+  class Resource["dcat:Resource"]:::dcat
+  class Relationship["dcat:Relationship"]:::dcat
+  class Role["dcat:Role"]:::dcat
+  class Concept["skos:Concept"]:::skos
+  class NodeShape["sh:NodeShape"]:::shacl
+
+  DataService --> Dataset : dcat#58;servesDataset
+  Dataset --|> Resource
+  DataService --|> Resource
+  Resource --> Relationship : dcat#58;qualifiedRelation
+  Relationship --> NodeShape : dcterms#58;relation
+  Relationship --> Role : dcat#58;hadRole
+  Concept <|-- Role
+
+  classDef dcat fill:#ffe6cc,stroke:#d79b00
+  classDef skos fill:#d5e8d4,stroke:#82b366
+  classDef shacl fill:#dae8fc,stroke:#6c8ebf
+</xmp>
 </figure>
 
 In practice, for the [=discovery=] process, a [=client=] needs to traverse the property path `dcat:qualifiedRelation/dcterms:relation`,
@@ -395,11 +462,35 @@ where they propose the use of `sh:shapesGraph` to link a `dcat:Distribution` to 
 
 **Figure 3** shows how any kind of RDF resource that has been declared in a catalog, may be linked to a related shape via `sh:shapesGraph`.
 
-<figure>
+<figure id="figure-3">
     <figcaption>
         DCAT Resources linked to a SHACL shape via `sh:shapesGraph`. 
     </figcaption>
-    <object type='image/svg+xml' data='img/figure-3.svg' width='700'></object>
+<xmp class=mermaid>
+classDiagram
+  direction TB
+  class Dataset["dcat:Dataset"]:::dcat
+  class Distribution["dcat:Distribution"]:::dcat
+  class DataService["dcat:DataService"]:::dcat
+  class Resource["dcat:Resource"]:::dcat
+  class ShapesGraph["ex:myShapesGraph"]:::namedgraph {
+    <<shapes graph>>
+  }
+  class NodeShape["sh:NodeShape"]:::shacl
+
+  Dataset --> Distribution : dcat#58;distribution
+  Distribution --> DataService : dcat#58;accessService
+  DataService --> Dataset : dcat#58;servesDataset
+  Dataset --|> Resource
+  DataService --|> Resource
+  Distribution --> ShapesGraph : sh#58;shapesGraph
+  Resource --> ShapesGraph : sh#58;shapesGraph
+  ShapesGraph *-- NodeShape : contains
+
+  classDef dcat fill:#ffe6cc,stroke:#d79b00
+  classDef namedgraph fill:#b1ddf0,stroke:#10739e
+  classDef shacl fill:#dae8fc,stroke:#6c8ebf
+</xmp>
 </figure>
 
 An associated shapes graph linked via `sh:shapesGraph` may contain one or more shape definitions.
@@ -487,13 +578,13 @@ respectively linked to their shapes via `sh:shapesGraph`.
 
 # Shape relationship roles # {#roles}
 
-Shape relationship roles provide guidance to a [=discovery=] [=client=] about whether comparing two [=shapes=]
-is meaningful. They are applicable only to shape descriptions expressed through `dcat:qualifiedRelation`
+Shape relationship roles provide guidance to a [=discovery=] [=client=] on wether assessing the relevance of a resource based on their [=shapes=]
+is meaningful or not. They are applicable only to shape descriptions expressed through `dcat:qualifiedRelation`
 ([[#qualified-relation]]), where the role is the value of `dcat:hadRole` on the corresponding `dcat:Relationship`.
 
-In [[!VOCAB-DCAT-3]], `dcat:Role` is a subclass of `skos:Concept` and the value of `dcat:hadRole` is a role *instance*, not a
-class. Accordingly, this specification defines the roles below as concepts of a <dfn export>shape role scheme</dfn>, identified by
-`disc:ShapeRoles`, rather than as subclasses of `dcat:Role`:
+In [[!VOCAB-DCAT-3]], `dcat:Role` is a subclass of `skos:Concept` and the value of `dcat:hadRole` is a role *instance*. 
+Accordingly, this specification defines the roles below as concepts of a <dfn export>shape role scheme</dfn>, identified by
+`disc:ShapeRoles`:
 
 - <dfn id="InputShape" export><code>disc:InputShape</code></dfn> identifies a [=shape=] that describes data accepted as input by a [=data service=].
 - <dfn id="OutputShape" export><code>disc:OutputShape</code></dfn> identifies a [=shape=] that describes data produced as output by a [=data service=].
@@ -526,23 +617,23 @@ disc:OutputShape
 	skos:inScheme disc:ShapeRoles .
 ```
 
-The two concepts are distinct: a single `dcat:Relationship` must not carry both `disc:InputShape` and `disc:OutputShape` as
-values of `dcat:hadRole`. A [=client=] that encounters such a relationship must treat its role as undetermined and assess the
+The two concepts are disjoint: a single `dcat:Relationship` must not carry both `disc:InputShape` and `disc:OutputShape` as
+values of `dcat:hadRole`. A [=client=] that encounters such contradiction must treat its role as undetermined and assess the
 shape without role-based filtering.
 
 When a user assigns one of these roles to the shape supplied in a discovery request (see [[#starting-from]]), a [=client=] should use
 the complementary role to select the shapes of a candidate [=data service=] for relevance assessment:
 
-- a user-provided shape with role `disc:InputShape` should be assessed against candidate shapes with role `disc:OutputShape`; and
-- a user-provided shape with role `disc:OutputShape` should be assessed against candidate shapes with role `disc:InputShape`.
+- a user-provided shape with role `disc:InputShape` should be assessed against candidate shapes with role `disc:OutputShape` and must disregard shapes with role `disc:InputShape`.
+- a user-provided shape with role `disc:OutputShape` should be assessed against candidate shapes with role `disc:InputShape` and must disregard shapes with role `disc:OutputShape`.
 
 Discovery clients following this specification should also support application-specific roles declared as narrower concepts of
-`disc:InputShape` or `disc:OutputShape` through `skos:broader`. Such a role must be treated according to the corresponding
+`disc:InputShape` and/or `disc:OutputShape` through `skos:broader`. Such a role must be treated according to the corresponding
 broader role when selecting complementary candidate shapes. A role that is neither of these concepts nor transitively narrower
 than one of them has no matching semantics defined by this specification and should not be used to exclude an otherwise
 eligible shape.
 
-<div class=example>
+<div class=example id="example-4">
 An application-specific role that refines `disc:OutputShape`, and which a [=client=] must therefore treat as an output role.
 ```turtle
 ex:GeoJSONOutputShape
