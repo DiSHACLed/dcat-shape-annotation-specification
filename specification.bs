@@ -8,6 +8,7 @@ Default Biblio Status: snapshot
 URL: https://dishacled.github.io/dcat-shape-annotation-specification/
 Repository: https://github.com/DiSHACLed/dcat-shape-annotation-specification/
 Editor: Julián Rojas, Ghent University - imec http://idlab.ugent.be/, julianandres.rojasmelendez@ugent.be
+Editor: Arthur Vercruysse, Ghent University - imec http://idlab.ugent.be/, arthur.vercruysse@ugent.be
 Abstract: This specification defines how DCAT-AP descriptions of RDF datasets, distributions, and data services can be annotated with SHACL shapes that describe their content, or the data that a data service expects and produces, and defines roles that qualify these annotations. It also specifies how a client discovers the datasets and data services of annotated catalogs that are relevant to a given SHACL shape or SPARQL query.
 </pre>
 
