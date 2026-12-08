@@ -1490,7 +1490,7 @@ Possible extra rowspan handling
 </style>
   <meta content="Bikeshed version e0b165ae4, updated Mon Nov 2 15:16:49 2026 -0800" name="generator">
   <link href="https://dishacled.github.io/dcat-shape-annotation-specification/" rel="canonical">
-  <meta content="28fe782e85c7b730fd8be6f8bb5aae1bfa45fb0e" name="revision">
+  <meta content="92da64dd160b1003983756cb7ed8ccf48b4fc2e6" name="revision">
   <meta content="dark light" name="color-scheme">
 <style>
   .assertion {
@@ -2261,7 +2261,6 @@ c-[il] { color: #000000 } /* Literal.Number.Integer.Long */
      <dd><a class="u-url" href="https://dishacled.github.io/dcat-shape-annotation-specification/">https://dishacled.github.io/dcat-shape-annotation-specification/</a>
      <dt>Issue Tracking:
      <dd><a href="https://github.com/DiSHACLed/dcat-shape-annotation-specification/issues/">GitHub</a>
-     <dd><a href="#issues-index">Inline In Spec</a>
      <dt class="editor">Editors:
      <dd class="editor h-card p-author vcard"><a class="email fn p-name u-email" href="mailto:julianandres.rojasmelendez@ugent.be">Julián Rojas</a> (<a class="org p-org" href="http://idlab.ugent.be/">Ghent University - imec</a>)
      <dd class="editor h-card p-author vcard"><a class="email fn p-name u-email" href="mailto:arthur.vercruysse@ugent.be">Arthur Vercruysse</a> (<a class="org p-org" href="http://idlab.ugent.be/">Ghent University - imec</a>)
@@ -2281,7 +2280,7 @@ Parts of this work may be from another specification document.  If so, those par
   </div>
   <div class="p-summary" data-fill-with="abstract">
    <h2 class="heading no-num no-ref no-toc settled" id="abstract"><span class="content">Abstract</span></h2>
-   <p>This specification defines how DCAT-AP descriptions of RDF datasets, distributions, and data services can be annotated with SHACL shapes that describe their content, or the data that a data service expects and produces, and defines roles that qualify these annotations. It also specifies how a client discovers the datasets and data services of annotated catalogs that are relevant to a given SHACL shape or SPARQL query.</p>
+   <p>This specification defines how DCAT-AP descriptions of RDF datasets, distributions, and data services can be annotated with SHACL shapes that describe their content, or the data that a data service expects and returns, and how roles qualify these annotations. It also specifies how a client discovers the datasets and data services of annotated catalogs that are relevant to a given SHACL shape or SPARQL query.</p>
   </div>
   <div data-fill-with="at-risk"></div>
   <nav data-fill-with="table-of-contents" id="toc">
@@ -2324,7 +2323,6 @@ Parts of this work may be from another specification document.  If so, those par
       <li><a href="#normative"><span class="secno"></span> <span class="content">Normative References</span></a>
       <li><a href="#informative"><span class="secno"></span> <span class="content">Non-Normative References</span></a>
      </ol>
-    <li><a href="#issues-index"><span class="secno"></span> <span class="content">Issues Index</span></a>
    </ol>
   </nav>
   <main>
@@ -2365,7 +2363,7 @@ they need support for automated identification of datasets and services that mat
    <p>This specification addresses the publishing side of this gap: it defines how DCAT-AP descriptions of RDF <a data-link-type="biblio" href="#biblio-rdf11-concepts" title="RDF 1.1 Concepts and Abstract Syntax">[RDF11-CONCEPTS]</a>
 <a data-link-type="dfn" href="#dataset" id="ref-for-dataset">datasets</a> and <a data-link-type="dfn" href="#data-service" id="ref-for-data-service">data services</a> can be extended to include semantic descriptions, in the form of <a data-link-type="biblio" href="#biblio-shacl" title="Shapes Constraint Language (SHACL)">[SHACL]</a> <a data-link-type="dfn" href="#shape" id="ref-for-shape">shapes</a>,
 of their content (for datasets) and expected inputs/outputs (for data services) (<a href="#dcat-shapes">§ 2 Describing DCAT(-AP) resource content with shapes</a>),
-and it defines roles that qualify such descriptions (<a href="#roles">§ 3 Shape relationship roles</a>).</p>
+and how roles qualify such descriptions (<a href="#roles">§ 3 Shape relationship roles</a>).</p>
    <p>Machines can then determine from a catalog alone whether a <a data-link-type="dfn" href="#resource" id="ref-for-resource">resource</a> is relevant to formal constraints, such as a SHACL
 shape or a SPARQL query, describing the data they need. Section <a href="#logical-flow">§ 4 Discovery logical flow</a> specifies how a <a data-link-type="dfn" href="#client" id="ref-for-client">client</a> discovers relevant
 resources over DCAT-AP <a data-link-type="dfn" href="#catalog" id="ref-for-catalog">catalogs</a> annotated in this way, using the subsumption relations defined in <a data-link-type="biblio" href="#biblio-dishacled-subsumption" title="DiSHACLed Subsumption">[DISHACLED-SUBSUMPTION]</a>.
@@ -2384,9 +2382,9 @@ but also as a foundation for automated data ecosystems.</p>
       <td><a href="http://www.w3.org/ns/dcat#">http://www.w3.org/ns/dcat#</a>
       <td><a data-link-type="biblio" href="#biblio-vocab-dcat-3" title="Data Catalog Vocabulary (DCAT) - Version 3">[VOCAB-DCAT-3]</a>
      <tr>
-      <td>disc:
-      <td><a href="https://dishacled.github.io/discovery-specification/#">https://dishacled.github.io/discovery-specification/#</a>
-      <td>This specification
+      <td>hydra:
+      <td><a href="http://www.w3.org/ns/hydra/core#">http://www.w3.org/ns/hydra/core#</a>
+      <td><a data-link-type="biblio" href="#biblio-hydra-core" title="Hydra Core Vocabulary">[HYDRA-CORE]</a>
      <tr>
       <td>dcterms:
       <td><a href="http://purl.org/dc/terms/">http://purl.org/dc/terms/</a>
@@ -2641,11 +2639,11 @@ According to <a data-link-type="biblio" href="#biblio-vocab-dcat-3" title="Data 
     <c- nn>dcterms</c-><c- p>:</c-><c- f>title</c-> <c- s>"My data service"</c-><c- p>;</c->
     <c- nn>dcat</c-><c- p>:</c-><c- f>qualifiedRelation</c-> <c- p>[</c->
         <c- b>a</c-> <c- nn>dcat</c-><c- p>:</c-><c- f>Relationship</c-><c- p>;</c->
-        <c- nn>dcat</c-><c- p>:</c-><c- f>hadRole</c-> <c- nn>disc</c-><c- p>:</c-><c- f>InputShape</c-><c- p>;</c-> <c- c># this is optional</c->
+        <c- nn>dcat</c-><c- p>:</c-><c- f>hadRole</c-> <c- nn>hydra</c-><c- p>:</c-><c- f>expects</c-><c- p>;</c-> <c- c># this is optional</c->
         <c- nn>dcterms</c-><c- p>:</c-><c- f>relation</c-> <c- nn>ex</c-><c- p>:</c-><c- f>myShape</c->
     <c- p>],</c-> <c- p>[</c->
         <c- b>a</c-> <c- nn>dcat</c-><c- p>:</c-><c- f>Relationship</c-><c- p>;</c->
-        <c- nn>dcat</c-><c- p>:</c-><c- f>hadRole</c-> <c- nn>disc</c-><c- p>:</c-><c- f>OutputShape</c-><c- p>;</c-> <c- c># this is optional</c->
+        <c- nn>dcat</c-><c- p>:</c-><c- f>hadRole</c-> <c- nn>hydra</c-><c- p>:</c-><c- f>returns</c-><c- p>;</c-> <c- c># this is optional</c->
         <c- nn>dcterms</c-><c- p>:</c-><c- f>relation</c-> <c- nn>ex</c-><c- p>:</c-><c- f>myOtherShape</c->
     <c- p>].</c->
 
@@ -2798,49 +2796,27 @@ respectively linked to their shapes via <code>sh:shapesGraph</code>.</p>
    <p>Shape relationship roles provide guidance to a <a data-link-type="dfn" href="#discovery" id="ref-for-discovery④">discovery</a> <a data-link-type="dfn" href="#client" id="ref-for-client④">client</a> on wether assessing the relevance of a resource based on their <a data-link-type="dfn" href="#shape" id="ref-for-shape①⓪">shapes</a>
 is meaningful or not. They are applicable only to shape descriptions expressed through <code>dcat:qualifiedRelation</code>
 (<a href="#qualified-relation">§ 2.2 Relating to shapes via dcat:qualifiedRelation</a>), where the role is the value of <code>dcat:hadRole</code> on the corresponding <code>dcat:Relationship</code>.</p>
-   <p>In <a data-link-type="biblio" href="#biblio-vocab-dcat-3" title="Data Catalog Vocabulary (DCAT) - Version 3">[VOCAB-DCAT-3]</a>, <code>dcat:Role</code> is a subclass of <code>skos:Concept</code> and the value of <code>dcat:hadRole</code> is a role <em>instance</em>.
-Accordingly, this specification defines the roles below as concepts of a <dfn class="dfn-paneled" data-dfn-type="dfn" data-export id="shape-role-scheme">shape role scheme</dfn>, identified by
-<code>disc:ShapeRoles</code>:</p>
+   <p>In <a data-link-type="biblio" href="#biblio-vocab-dcat-3" title="Data Catalog Vocabulary (DCAT) - Version 3">[VOCAB-DCAT-3]</a>, the value of <code>dcat:hadRole</code> is a <code>dcat:Role</code>, a subclass of <code>skos:Concept</code>, and DCAT recommends
+taking role values from a controlled vocabulary, such as the IANA Registry of Link Relations. Rather than defining roles
+of its own, this specification uses two terms of the Hydra Core Vocabulary <a data-link-type="biblio" href="#biblio-hydra-core" title="Hydra Core Vocabulary">[HYDRA-CORE]</a> as the roles of the shapes of a
+<a data-link-type="dfn" href="#data-service" id="ref-for-data-service⑦">data service</a>:</p>
    <ul>
     <li data-md>
-     <p><dfn class="dfn-paneled" data-dfn-type="dfn" data-export id="InputShape"><code>disc:inputShape</code></dfn> identifies a <a data-link-type="dfn" href="#shape" id="ref-for-shape①①">shape</a> that describes data accepted as input by a <a data-link-type="dfn" href="#data-service" id="ref-for-data-service⑦">data service</a>.</p>
+     <p><code>hydra:expects</code>, "the information expected by the Web API", identifies a <a data-link-type="dfn" href="#shape" id="ref-for-shape①①">shape</a> that describes data accepted as input by a <a data-link-type="dfn" href="#data-service" id="ref-for-data-service⑧">data service</a>.</p>
     <li data-md>
-     <p><dfn class="dfn-paneled" data-dfn-type="dfn" data-export id="OutputShape"><code>disc:outputShape</code></dfn> identifies a <a data-link-type="dfn" href="#shape" id="ref-for-shape①②">shape</a> that describes data produced as output by a <a data-link-type="dfn" href="#data-service" id="ref-for-data-service⑧">data service</a>.</p>
+     <p><code>hydra:returns</code>, "the information returned by the Web API on success", identifies a <a data-link-type="dfn" href="#shape" id="ref-for-shape①②">shape</a> that describes data produced as output by a <a data-link-type="dfn" href="#data-service" id="ref-for-data-service⑨">data service</a>.</p>
    </ul>
-   <p>The following RDF statements formally express these definitions:</p>
-<pre class="highlight language-turtle"><c- k>@prefix</c-> <c- nn>dcat:</c-> <c- g>&lt;http://www.w3.org/ns/dcat#></c-><c- p>.</c->
-<c- k>@prefix</c-> <c- nn>dcterms:</c-> <c- g>&lt;http://purl.org/dc/terms/></c-><c- p>.</c->
-<c- k>@prefix</c-> <c- nn>disc:</c-> <c- g>&lt;https://dishacled.github.io/discovery-specification/#></c-><c- p>.</c->
-<c- k>@prefix</c-> <c- nn>skos:</c-> <c- g>&lt;http://www.w3.org/2004/02/skos/core#></c-><c- p>.</c->
-
-<c- nn>disc</c-><c- p>:</c-><c- f>ShapeRoles</c->
-  <c- b>a</c-> <c- nn>skos</c-><c- p>:</c-><c- f>ConceptScheme</c-> <c- p>;</c->
-  <c- nn>dcterms</c-><c- p>:</c-><c- f>title</c-> <c- s>"Shape relationship roles"</c-><c- o>@</c->en <c- p>;</c->
-  <c- nn>skos</c-><c- p>:</c-><c- f>hasTopConcept</c-> <c- nn>disc</c-><c- p>:</c-><c- f>inputShape</c-><c- p>,</c-> <c- nn>disc</c-><c- p>:</c-><c- f>outputShape</c-> <c- p>.</c->
-
-<c- nn>disc</c-><c- p>:</c-><c- f>inputShape</c-> <c- b>a</c-> <c- nn>dcat</c-><c- p>:</c-><c- f>Role</c-> <c- p>;</c->
-  <c- nn>skos</c-><c- p>:</c-><c- f>prefLabel</c-> <c- s>"Input shape role"</c-><c- o>@</c->en <c- p>;</c->
-  <c- nn>skos</c-><c- p>:</c-><c- f>definition</c-> <c- s>"A role identifying a data shape that describes data accepted as input by a data service."</c-><c- o>@</c->en <c- p>;</c->
-  <c- nn>skos</c-><c- p>:</c-><c- f>topConceptOf</c-> <c- nn>disc</c-><c- p>:</c-><c- f>ShapeRoles</c-> <c- p>;</c->
-  <c- nn>skos</c-><c- p>:</c-><c- f>inScheme</c-> <c- nn>disc</c-><c- p>:</c-><c- f>ShapeRoles</c-> <c- p>.</c->
-
-<c- nn>disc</c-><c- p>:</c-><c- f>outputShape</c-> <c- b>a</c-> <c- nn>dcat</c-><c- p>:</c-><c- f>Role</c-> <c- p>;</c->
-  <c- nn>skos</c-><c- p>:</c-><c- f>prefLabel</c-> <c- s>"Output shape role"</c-><c- o>@</c->en <c- p>;</c->
-  <c- nn>skos</c-><c- p>:</c-><c- f>definition</c-> <c- s>"A role identifying a data shape that describes data produced as output by a data service."</c-><c- o>@</c->en <c- p>;</c->
-  <c- nn>skos</c-><c- p>:</c-><c- f>topConceptOf</c-> <c- nn>disc</c-><c- p>:</c-><c- f>ShapeRoles</c-> <c- p>;</c->
-  <c- nn>skos</c-><c- p>:</c-><c- f>inScheme</c-> <c- nn>disc</c-><c- p>:</c-><c- f>ShapeRoles</c-> <c- p>.</c->
-</pre>
-   <p>The two concepts are disjoint: a single <code>dcat:Relationship</code> must not carry both <code>disc:inputShape</code> and <code>disc:outputShape</code> as
-values of <code>dcat:hadRole</code>. A <a data-link-type="dfn" href="#client" id="ref-for-client⑤">client</a> that encounters such contradiction must treat its role as undetermined and assess the
-shape without role-based filtering.</p>
-   <p>When a user assigns one of these roles to an <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#input-shape" id="ref-for-input-shape">input shape</a> supplied in a discovery request (see <a href="#starting-from">§ 4.1 Discovery request</a>),
-a <a data-link-type="dfn" href="#client" id="ref-for-client⑥">client</a> should use the complementary role to select the shapes of a candidate <a data-link-type="dfn" href="#data-service" id="ref-for-data-service⑨">data service</a> for relevance assessment:</p>
-   <ul>
-    <li data-md>
-     <p>a user-provided shape with role <code>disc:inputShape</code> should be assessed against candidate shapes with role <code>disc:outputShape</code> and must disregard shapes with role <code>disc:inputShape</code>.</p>
-    <li data-md>
-     <p>a user-provided shape with role <code>disc:outputShape</code> should be assessed against candidate shapes with role <code>disc:inputShape</code> and must disregard shapes with role <code>disc:outputShape</code>.</p>
-   </ul>
+   <p class="note" role="note"><span class="marker">Note:</span> Like IANA link relations, <code>hydra:expects</code> and <code>hydra:returns</code> are relation types, here used as role values. Hydra
+defines them as properties of an operation of a Web API; this specification uses their IRIs and meaning, not their domain
+and range.</p>
+   <p>A single <code>dcat:Relationship</code> must not carry both <code>hydra:expects</code> and <code>hydra:returns</code> as values of <code>dcat:hadRole</code>.
+A <a data-link-type="dfn" href="#client" id="ref-for-client⑤">client</a> that encounters such a contradiction must treat its role as undetermined and assess the shape without
+role-based filtering.</p>
+   <p>When a user gives a <a data-link-type="dfn" href="#shape-role" id="ref-for-shape-role">shape role</a> with the <a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape">input SHACL shape</a> of a discovery request (see <a href="#starting-from">§ 4.1 Discovery request</a>), the role
+describes that shape from the user’s side: with <code>hydra:expects</code>, the user expects to receive data of that shape; with
+<code>hydra:returns</code>, the user provides it. A matching <a data-link-type="dfn" href="#data-service" id="ref-for-data-service①⓪">data service</a> plays the opposite part: it returns the data the user
+expects, or expects the data the user provides. A <a data-link-type="dfn" href="#client" id="ref-for-client⑥">client</a> must therefore leave out the shapes of a candidate
+<a data-link-type="dfn" href="#data-service" id="ref-for-data-service①①">data service</a> whose role equals the given <a data-link-type="dfn" href="#shape-role" id="ref-for-shape-role①">shape role</a>.</p>
    <p>If the user does not indicate a role for the provided shape, or a candidate shape has no <code>dcat:hadRole</code>, the <a data-link-type="dfn" href="#client" id="ref-for-client⑦">client</a>
 must not exclude the candidate based on role. In that case, relevance is assessed without role-based filtering as specified
 in <a href="#resource-relevance">§ 4.4 Relevance assessment</a>.</p>
@@ -2851,7 +2827,7 @@ Nonetheless, a client must resolve all nested shape references, including shapes
 since an unresolved reference can lower an otherwise <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#contained" id="ref-for-contained">contained</a> result.</p>
    <div class="example" id="example-4">
     <a class="self-link" href="#example-4"></a>
-A geocoding <a data-link-type="dfn" href="#data-service" id="ref-for-data-service①⓪">data service</a> takes postal addresses as input and returns the corresponding places, with their coordinates, as output.
+A geocoding <a data-link-type="dfn" href="#data-service" id="ref-for-data-service①②">data service</a> takes postal addresses as input and returns the corresponding places, with their coordinates, as output.
 Its output shape reuses its input shape through <code>sh:node</code> to describe the address of each place.
 
 <pre class="highlight language-turtle"><c- nn>ex</c-><c- p>:</c-><c- f>geocoder</c-> <c- b>a</c-> <c- nn>dcat</c-><c- p>:</c-><c- f>DataService</c-><c- p>;</c->
@@ -2859,11 +2835,11 @@ Its output shape reuses its input shape through <code>sh:node</code> to describe
     <c- nn>dcat</c-><c- p>:</c-><c- f>endpointURL</c-> <c- g>&lt;https://example.org/geocode></c-><c- p>;</c->
     <c- nn>dcat</c-><c- p>:</c-><c- f>qualifiedRelation</c-> <c- p>[</c->
         <c- b>a</c-> <c- nn>dcat</c-><c- p>:</c-><c- f>Relationship</c-><c- p>;</c->
-        <c- nn>dcat</c-><c- p>:</c-><c- f>hadRole</c-> <c- nn>disc</c-><c- p>:</c-><c- f>inputShape</c-><c- p>;</c->
+        <c- nn>dcat</c-><c- p>:</c-><c- f>hadRole</c-> <c- nn>hydra</c-><c- p>:</c-><c- f>expects</c-><c- p>;</c->
         <c- nn>dcterms</c-><c- p>:</c-><c- f>relation</c-> <c- nn>ex</c-><c- p>:</c-><c- f>AddressShape</c->
     <c- p>],</c-> <c- p>[</c->
         <c- b>a</c-> <c- nn>dcat</c-><c- p>:</c-><c- f>Relationship</c-><c- p>;</c->
-        <c- nn>dcat</c-><c- p>:</c-><c- f>hadRole</c-> <c- nn>disc</c-><c- p>:</c-><c- f>outputShape</c-><c- p>;</c->
+        <c- nn>dcat</c-><c- p>:</c-><c- f>hadRole</c-> <c- nn>hydra</c-><c- p>:</c-><c- f>returns</c-><c- p>;</c->
         <c- nn>dcterms</c-><c- p>:</c-><c- f>relation</c-> <c- nn>ex</c-><c- p>:</c-><c- f>PlaceShape</c->
     <c- p>].</c->
 
@@ -2895,8 +2871,8 @@ Its output shape reuses its input shape through <code>sh:node</code> to describe
     <c- p>].</c->
 </pre>
     
-A discovery request provides the following <a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape">input SHACL shape</a>, asking for places with a latitude and the postal code of their address,
-together with the <a data-link-type="dfn" href="#shape-role" id="ref-for-shape-role">shape role</a> <code>disc:inputShape</code>.
+A discovery request provides the following <a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape①">input SHACL shape</a>, asking for places with a latitude and the postal code of their address,
+together with the <a data-link-type="dfn" href="#shape-role" id="ref-for-shape-role②">shape role</a> <code>hydra:expects</code>.
 
 <pre class="highlight language-turtle"><c- nn>ex</c-><c- p>:</c-><c- f>MyPlaceShape</c-> <c- b>a</c-> <c- nn>sh</c-><c- p>:</c-><c- f>NodeShape</c-><c- p>;</c->
     <c- nn>sh</c-><c- p>:</c-><c- f>targetClass</c-> <c- nn>ex</c-><c- p>:</c-><c- f>Place</c-><c- p>;</c->
@@ -2916,21 +2892,16 @@ together with the <a data-link-type="dfn" href="#shape-role" id="ref-for-shape-r
     <c- p>].</c->
 </pre>
    </div>
-   <p>Given that role, the client disregards the <code>disc:inputShape</code> relationship of <code>ex:geocoder</code> (i.e., <code>ex:AddressShape</code>),
+   <p>Given that role, the client disregards the <code>hydra:expects</code> relationship of <code>ex:geocoder</code> (i.e., <code>ex:AddressShape</code>),
 so <code>ex:PlaceShape</code> is its only considered <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#resource-shapes" id="ref-for-resource-shapes">resource shape</a>.
 The <code>sh:node</code> reference of <code>ex:PlaceShape</code> still resolves to <code>ex:AddressShape</code>, 
-which subsumes the nested path that leads to <code>ex:postalCode</code> in the <a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape①">input SHACL shape</a>,
+which subsumes the nested path that leads to <code>ex:postalCode</code> in the <a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape②">input SHACL shape</a>,
 and the service is classified as <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#contained" id="ref-for-contained①">contained</a>.
 However, if the client would have fully discarded <code>ex:AddressShape</code> along with its relationship, 
 the nested path on <code>ex:address</code> would remain unevaluated,
 and would only be compared with <code>ex:PlaceShape</code>, 
 which is open and does not declare <code>ex:postalCode</code>.
 That pattern, and therefore the service, would then be wrongly <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#weakly-rejected" id="ref-for-weakly-rejected">weakly rejected</a>.</p>
-   <p class="issue" id="issue-3fd85999"><a class="self-link" href="#issue-3fd85999"></a> The roles use the <code>disc:</code> namespace, <code>https://dishacled.github.io/discovery-specification/#</code>, of the discovery
-specification, which is to be retired now that its content lives in this specification and in <a data-link-type="biblio" href="#biblio-dishacled-subsumption" title="DiSHACLed Subsumption">[DISHACLED-SUBSUMPTION]</a>.
-They need a namespace that stays resolvable, such as one of this specification, before they are published. Their spelling
-is to be settled as well: this section writes <code>disc:inputShape</code> and <code>disc:outputShape</code>, whereas <a href="#example-2">Example 2</a>
-and <code>disc-roles.ttl</code> write <code>disc:InputShape</code> and <code>disc:OutputShape</code>.</p>
    <h2 class="heading settled" data-level="4" id="logical-flow"><span class="secno">4. </span><span class="content">Discovery logical flow</span><a class="self-link" href="#logical-flow"></a></h2>
    <p>This section describes the logical steps that a client needs to follow to perform a discovery process.
 An overview of the logical flow is shown in <a href="#figure-4">Figure 4</a>.</p>
@@ -2968,12 +2939,12 @@ An overview of the logical flow is shown in <a href="#figure-4">Figure 4</a>.</p
      <p>a set of formal constraints, expressed either as an <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="input-shacl-shape">input SHACL shape</dfn> (in any RDF serialization (<a href="https://infra.spec.whatwg.org/#javascript-string">string</a>))
 or an <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="input-sparql-query">input SPARQL query</dfn> (<a href="https://infra.spec.whatwg.org/#javascript-string">string</a>)</p>
     <li data-md>
-     <p>optionally, a <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="shape-role">shape role</dfn> value for an <a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape②">input SHACL shape</a>, as defined in <a href="#roles">§ 3 Shape relationship roles</a></p>
+     <p>optionally, a <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="shape-role">shape role</dfn> value for an <a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape③">input SHACL shape</a>, as defined in <a href="#roles">§ 3 Shape relationship roles</a></p>
     <li data-md>
      <p>optionally, a set of one or more <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="catalog-url">catalog URL</dfn>s (<a href="https://www.rfc-editor.org/rfc/rfc3987#section-2">IRI</a>),
 which must point to a dereferenceable RDF representation of a <a data-link-type="dfn" href="#catalog" id="ref-for-catalog⑥">catalog</a>. Alternatively, a client may operate over previously retrieved catalogs.</p>
    </ol>
-   <p class="note" role="note"><span class="marker">Note:</span> A <a data-link-type="dfn" href="#shape-role" id="ref-for-shape-role①">shape role</a> only makes sense when defined together with an <a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape③">input SHACL shape</a>.
+   <p class="note" role="note"><span class="marker">Note:</span> A <a data-link-type="dfn" href="#shape-role" id="ref-for-shape-role③">shape role</a> only makes sense when defined together with an <a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape④">input SHACL shape</a>.
 It should be ignored if present together with an <a data-link-type="dfn" href="#input-sparql-query" id="ref-for-input-sparql-query">input SPARQL query</a>.</p>
    <h3 class="heading settled" data-level="4.2" id="catalog-retrieval"><span class="secno">4.2. </span><span class="content">Catalog retrieval</span><a class="self-link" href="#catalog-retrieval"></a></h3>
    <p>This step (labeled as 2️⃣ in <a href="#figure-4">Figure 4</a>) involves retrieving the RDF representation of each <a data-link-type="dfn" href="#catalog" id="ref-for-catalog⑦">catalog</a> provided as input.
@@ -3014,7 +2985,7 @@ The following SPARQL query expresses an equivalent operation to extract the rele
      </div>
     <li data-md>
      <p>follow the property path <code>dcat:qualifiedRelation/dcterms:relation</code> and assess the existence of <code>sh:NodeShape</code> instances (<a href="#qualified-relation">§ 2.2 Relating to shapes via dcat:qualifiedRelation</a>).
-For each extracted shape, the client must also retain any provided <a data-link-type="dfn" href="#shape-role" id="ref-for-shape-role②">shape role</a> and assess it against the value of <code>dcat:hadRole</code> properties according to the rules defined in section <a href="#roles">§ 3 Shape relationship roles</a>.
+For each extracted shape, the client must also retain any provided <a data-link-type="dfn" href="#shape-role" id="ref-for-shape-role④">shape role</a> and assess it against the value of <code>dcat:hadRole</code> properties according to the rules defined in section <a href="#roles">§ 3 Shape relationship roles</a>.
 The following SPARQL query expresses an equivalent operation to extract the relevant quads from a catalog instance.</p>
      <div class="assertion">
       
@@ -3069,11 +3040,11 @@ In such case, <strong>a client must also dereference the shape’s</strong> <a h
    <h3 class="heading settled" data-level="4.4" id="resource-relevance"><span class="secno">4.4. </span><span class="content">Relevance assessment</span><a class="self-link" href="#resource-relevance"></a></h3>
    <p>This step (labeled as 4️⃣ in <a href="#figure-4">Figure 4</a>) determines how relevant each resource is,
 based on a containment assessment among their extracted shapes and the given
-<a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape④">input SHACL shape</a> or <a data-link-type="dfn" href="#input-sparql-query" id="ref-for-input-sparql-query①">input SPARQL query</a> expressing the client’s formal constraints.</p>
+<a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape⑤">input SHACL shape</a> or <a data-link-type="dfn" href="#input-sparql-query" id="ref-for-input-sparql-query①">input SPARQL query</a> expressing the client’s formal constraints.</p>
    <p>A client must evaluate the containment relationship
 by applying the <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#query-shape-subsumption-algorithm" id="ref-for-query-shape-subsumption-algorithm②">query-shape subsumption algorithm</a> defined in <a data-link-type="biblio" href="#biblio-dishacled-subsumption" title="DiSHACLed Subsumption">[DISHACLED-SUBSUMPTION]</a>.
 The algorithm is applied once per candidate resource and yields one <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#subsumption-result-definition" id="ref-for-subsumption-result-definition">subsumption result</a> for it.</p>
-   <p>The <a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape⑤">input SHACL shape</a> or <a data-link-type="dfn" href="#input-sparql-query" id="ref-for-input-sparql-query②">input SPARQL query</a> is given to the algorithm as its <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#input-shape" id="ref-for-input-shape①">input shape</a> or <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#input-query" id="ref-for-input-query">input query</a>, respectively.
+   <p>The <a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape⑥">input SHACL shape</a> or <a data-link-type="dfn" href="#input-sparql-query" id="ref-for-input-sparql-query②">input SPARQL query</a> is given to the algorithm as its <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#input-shape" id="ref-for-input-shape">input shape</a> or <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#input-query" id="ref-for-input-query">input query</a>, respectively.
 The <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#resource-shapes" id="ref-for-resource-shapes①">resource shapes</a> given to the algorithm are the shapes extracted for the candidate resource
 in step 3️⃣, that remain after role-based filtering (<a href="#roles">§ 3 Shape relationship roles</a>) if applicable.
 The <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#available-shapes" id="ref-for-available-shapes">available shapes</a> given to the algorithm are all the shapes extracted for the candidate resource in step 3️⃣,
@@ -3081,7 +3052,7 @@ including those removed by role-based filtering, together with the shapes that t
    <h3 class="heading settled" data-level="4.5" id="return-results"><span class="secno">4.5. </span><span class="content">Presentation of results</span><a class="self-link" href="#return-results"></a></h3>
    <p>In this last step, (labeled as 5️⃣ in <a href="#figure-4">Figure 4</a>) the client returns an ordered (sub-)set of resource identifiers (<a href="https://www.rfc-editor.org/rfc/rfc3987#section-2">IRI</a>)
 from the considered data catalogs, labeled according to their relevance degree, their <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#subsumption-result-definition" id="ref-for-subsumption-result-definition①">subsumption result</a>,
-with respect to the given input constraints (<a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape⑥">input SHACL shape</a> | <a data-link-type="dfn" href="#input-sparql-query" id="ref-for-input-sparql-query③">input SPARQL query</a>).
+with respect to the given input constraints (<a data-link-type="dfn" href="#input-shacl-shape" id="ref-for-input-shacl-shape⑦">input SHACL shape</a> | <a data-link-type="dfn" href="#input-sparql-query" id="ref-for-input-sparql-query③">input SPARQL query</a>).
 A client should order returned resources by the aggregate result of their <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#subsumption-result-definition" id="ref-for-subsumption-result-definition②">subsumption result</a> (<a data-link-type="biblio" href="#biblio-dishacled-subsumption" title="DiSHACLed Subsumption">[DISHACLED-SUBSUMPTION]</a>).
 Resources with equal aggregate results may be ordered using application-specific criteria. A client may omit <a data-link-type="dfn" href="https://dishacled.github.io/subsumption-specification/#rejected" id="ref-for-rejected">rejected</a>
 resources from the returned subset, but must preserve their classification when they are included. Omitting them does not
@@ -3259,8 +3230,6 @@ declare a property is not evidence that the property is absent.</p>
    <li><a href="#client">Client</a><span>, in § 1.2</span>
    <li><a href="#data-service">Data Service</a><span>, in § 1.2</span>
    <li><a href="#dataset">Dataset</a><span>, in § 1.2</span>
-   <li><a href="#InputShape">disc:inputShape</a><span>, in § 3</span>
-   <li><a href="#OutputShape">disc:outputShape</a><span>, in § 3</span>
    <li><a href="#discovery">Discovery</a><span>, in § 1.2</span>
    <li><a href="#distribution">Distribution</a><span>, in § 1.2</span>
    <li><a href="#input-shacl-shape">input SHACL shape</a><span>, in § 4.1</span>
@@ -3268,7 +3237,6 @@ declare a property is not evidence that the property is absent.</p>
    <li><a href="#resource">Resource</a><span>, in § 1.2</span>
    <li><a href="#shape">Shape</a><span>, in § 1.2</span>
    <li><a href="#shape-role">shape role</a><span>, in § 4.1</span>
-   <li><a href="#shape-role-scheme">shape role scheme</a><span>, in § 3</span>
   </ul>
   <h3 class="heading no-num no-ref settled" id="index-defined-elsewhere"><span class="content">Terms defined by reference</span><a class="self-link" href="#index-defined-elsewhere"></a></h3>
   <ul class="index">
@@ -3302,6 +3270,8 @@ declare a property is not evidence that the property is absent.</p>
    <dd>DCMI Usage Board. <a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/"><cite>DCMI Metadata Terms</cite></a>. 20 January 2020. DCMI Recommendation. URL: <a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">https://www.dublincore.org/specifications/dublin-core/dcmi-terms/</a>
    <dt id="biblio-dishacled-subsumption">[DISHACLED-SUBSUMPTION]
    <dd>Julián Rojas. <a href="https://dishacled.github.io/subsumption-specification/"><cite>DiSHACLed Subsumption</cite></a>. LD. URL: <a href="https://dishacled.github.io/subsumption-specification/">https://dishacled.github.io/subsumption-specification/</a>
+   <dt id="biblio-hydra-core">[HYDRA-CORE]
+   <dd><a href="https://www.hydra-cg.com/spec/latest/core/"><cite>Hydra Core Vocabulary</cite></a>. Draft Community Group Report. URL: <a href="https://www.hydra-cg.com/spec/latest/core/">https://www.hydra-cg.com/spec/latest/core/</a>
    <dt id="biblio-rdf11-concepts">[RDF11-CONCEPTS]
    <dd>Richard Cyganiak; David Wood; Markus Lanthaler. <a href="https://www.w3.org/TR/rdf11-concepts/"><cite>RDF 1.1 Concepts and Abstract Syntax</cite></a>. 25 February 2014. REC. URL: <a href="https://www.w3.org/TR/rdf11-concepts/">https://www.w3.org/TR/rdf11-concepts/</a>
    <dt id="biblio-rdf11-schema">[RDF11-SCHEMA]
@@ -3338,14 +3308,6 @@ declare a property is not evidence that the property is absent.</p>
    <dt id="biblio-web-api-disc">[WEB-API-DISC]
    <dd>Franck Michel; et al. <a href="https://doi.org/10.1145/3308560.3317073"><cite>Enabling Automatic Discovery and Querying of Web APIs at Web Scale using Linked Data Standards</cite></a>. May 2019. URL: <a href="https://doi.org/10.1145/3308560.3317073">https://doi.org/10.1145/3308560.3317073</a>
   </dl>
-  <h2 class="heading no-num no-ref settled" id="issues-index"><span class="content">Issues Index</span><a class="self-link" href="#issues-index"></a></h2>
-  <div style="counter-reset:issue">
-   <div class="issue"> The roles use the <code>disc:</code> namespace, <code>https://dishacled.github.io/discovery-specification/#</code>, of the discovery
-specification, which is to be retired now that its content lives in this specification and in <a data-link-type="biblio" href="#biblio-dishacled-subsumption" title="DiSHACLed Subsumption">[DISHACLED-SUBSUMPTION]</a>.
-They need a namespace that stays resolvable, such as one of this specification, before they are published. Their spelling
-is to be settled as well: this section writes <code>disc:inputShape</code> and <code>disc:outputShape</code>, whereas <a href="#example-2">Example 2</a>
-and <code>disc-roles.ttl</code> write <code>disc:InputShape</code> and <code>disc:OutputShape</code>. <a class="issue-return" href="#issue-3fd85999" title="Jump to section">↵</a></div>
-  </div>
 <script>/* Boilerplate: script-dom-helper */
 "use strict";
 function query(sel) { return document.querySelector(sel); }
@@ -3554,25 +3516,22 @@ let dfnPanelData = {
 "55d55ee4": {"dfnID":"55d55ee4","dfnText":"query-shape subsumption algorithm","external":true,"refSections":[{"refs":[{"id":"ref-for-query-shape-subsumption-algorithm"}],"title":"1.2. Terminology"},{"refs":[{"id":"ref-for-query-shape-subsumption-algorithm\u2460"}],"title":"2. Describing DCAT(-AP) resource content with shapes"},{"refs":[{"id":"ref-for-query-shape-subsumption-algorithm\u2461"}],"title":"4.4. Relevance assessment"}],"url":"https://dishacled.github.io/subsumption-specification/#query-shape-subsumption-algorithm"},
 "8ddaa7d4": {"dfnID":"8ddaa7d4","dfnText":"available shapes","external":true,"refSections":[{"refs":[{"id":"ref-for-available-shapes"}],"title":"4.4. Relevance assessment"}],"url":"https://dishacled.github.io/subsumption-specification/#available-shapes"},
 "9fff5286": {"dfnID":"9fff5286","dfnText":"resource shapes","external":true,"refSections":[{"refs":[{"id":"ref-for-resource-shapes"}],"title":"3. Shape relationship roles"},{"refs":[{"id":"ref-for-resource-shapes\u2460"}],"title":"4.4. Relevance assessment"}],"url":"https://dishacled.github.io/subsumption-specification/#resource-shapes"},
-"InputShape": {"dfnID":"InputShape","dfnText":"disc:inputShape","external":false,"refSections":[],"url":"#InputShape"},
-"OutputShape": {"dfnID":"OutputShape","dfnText":"disc:outputShape","external":false,"refSections":[],"url":"#OutputShape"},
-"c8a678ee": {"dfnID":"c8a678ee","dfnText":"input shape","external":true,"refSections":[{"refs":[{"id":"ref-for-input-shape"}],"title":"3. Shape relationship roles"},{"refs":[{"id":"ref-for-input-shape\u2460"}],"title":"4.4. Relevance assessment"}],"url":"https://dishacled.github.io/subsumption-specification/#input-shape"},
+"c8a678ee": {"dfnID":"c8a678ee","dfnText":"input shape","external":true,"refSections":[{"refs":[{"id":"ref-for-input-shape"}],"title":"4.4. Relevance assessment"}],"url":"https://dishacled.github.io/subsumption-specification/#input-shape"},
 "catalog": {"dfnID":"catalog","dfnText":"Catalog","external":false,"refSections":[{"refs":[{"id":"ref-for-catalog"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-catalog\u2460"}],"title":"1.2. Terminology"},{"refs":[{"id":"ref-for-catalog\u2461"},{"id":"ref-for-catalog\u2462"}],"title":"2.1. Relating to shapes via dcterms:conformsTo"},{"refs":[{"id":"ref-for-catalog\u2463"}],"title":"2.2. Relating to shapes via dcat:qualifiedRelation"},{"refs":[{"id":"ref-for-catalog\u2464"}],"title":"2.3. Relating to shapes via sh:shapesGraph"},{"refs":[{"id":"ref-for-catalog\u2465"}],"title":"4.1. Discovery request"},{"refs":[{"id":"ref-for-catalog\u2466"}],"title":"4.2. Catalog retrieval"},{"refs":[{"id":"ref-for-catalog\u2467"}],"title":"4.3. Extraction of associated shapes"}],"url":"#catalog"},
 "catalog-url": {"dfnID":"catalog-url","dfnText":"catalog URL","external":false,"refSections":[{"refs":[{"id":"ref-for-catalog-url"}],"title":"4.2. Catalog retrieval"}],"url":"#catalog-url"},
 "client": {"dfnID":"client","dfnText":"Client","external":false,"refSections":[{"refs":[{"id":"ref-for-client"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-client\u2460"},{"id":"ref-for-client\u2461"}],"title":"2. Describing DCAT(-AP) resource content with shapes"},{"refs":[{"id":"ref-for-client\u2462"}],"title":"2.2. Relating to shapes via dcat:qualifiedRelation"},{"refs":[{"id":"ref-for-client\u2463"},{"id":"ref-for-client\u2464"},{"id":"ref-for-client\u2465"},{"id":"ref-for-client\u2466"}],"title":"3. Shape relationship roles"}],"url":"#client"},
 "d5476b5e": {"dfnID":"d5476b5e","dfnText":"input query","external":true,"refSections":[{"refs":[{"id":"ref-for-input-query"}],"title":"4.4. Relevance assessment"}],"url":"https://dishacled.github.io/subsumption-specification/#input-query"},
 "d8443e40": {"dfnID":"d8443e40","dfnText":"RDF dataset","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-rdf-dataset"}],"title":"4.3. Extraction of associated shapes"}],"url":"https://www.w3.org/TR/rdf11-concepts/#dfn-rdf-dataset"},
-"data-service": {"dfnID":"data-service","dfnText":"Data Service","external":false,"refSections":[{"refs":[{"id":"ref-for-data-service"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-data-service\u2460"}],"title":"1.2. Terminology"},{"refs":[{"id":"ref-for-data-service\u2461"}],"title":"2. Describing DCAT(-AP) resource content with shapes"},{"refs":[{"id":"ref-for-data-service\u2462"},{"id":"ref-for-data-service\u2463"}],"title":"2.1. Relating to shapes via dcterms:conformsTo"},{"refs":[{"id":"ref-for-data-service\u2464"},{"id":"ref-for-data-service\u2465"}],"title":"2.2. Relating to shapes via dcat:qualifiedRelation"},{"refs":[{"id":"ref-for-data-service\u2466"},{"id":"ref-for-data-service\u2467"},{"id":"ref-for-data-service\u2468"},{"id":"ref-for-data-service\u2460\u24ea"}],"title":"3. Shape relationship roles"}],"url":"#data-service"},
+"data-service": {"dfnID":"data-service","dfnText":"Data Service","external":false,"refSections":[{"refs":[{"id":"ref-for-data-service"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-data-service\u2460"}],"title":"1.2. Terminology"},{"refs":[{"id":"ref-for-data-service\u2461"}],"title":"2. Describing DCAT(-AP) resource content with shapes"},{"refs":[{"id":"ref-for-data-service\u2462"},{"id":"ref-for-data-service\u2463"}],"title":"2.1. Relating to shapes via dcterms:conformsTo"},{"refs":[{"id":"ref-for-data-service\u2464"},{"id":"ref-for-data-service\u2465"}],"title":"2.2. Relating to shapes via dcat:qualifiedRelation"},{"refs":[{"id":"ref-for-data-service\u2466"},{"id":"ref-for-data-service\u2467"},{"id":"ref-for-data-service\u2468"},{"id":"ref-for-data-service\u2460\u24ea"},{"id":"ref-for-data-service\u2460\u2460"},{"id":"ref-for-data-service\u2460\u2461"}],"title":"3. Shape relationship roles"}],"url":"#data-service"},
 "dataset": {"dfnID":"dataset","dfnText":"Dataset","external":false,"refSections":[{"refs":[{"id":"ref-for-dataset"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-dataset\u2460"}],"title":"1.2. Terminology"},{"refs":[{"id":"ref-for-dataset\u2461"}],"title":"2. Describing DCAT(-AP) resource content with shapes"},{"refs":[{"id":"ref-for-dataset\u2462"}],"title":"2.1. Relating to shapes via dcterms:conformsTo"},{"refs":[{"id":"ref-for-dataset\u2463"}],"title":"2.2. Relating to shapes via dcat:qualifiedRelation"}],"url":"#dataset"},
 "dd1db627": {"dfnID":"dd1db627","dfnText":"contained","external":true,"refSections":[{"refs":[{"id":"ref-for-contained"},{"id":"ref-for-contained\u2460"}],"title":"3. Shape relationship roles"}],"url":"https://dishacled.github.io/subsumption-specification/#contained"},
 "discovery": {"dfnID":"discovery","dfnText":"Discovery","external":false,"refSections":[{"refs":[{"id":"ref-for-discovery"},{"id":"ref-for-discovery\u2460"}],"title":"2. Describing DCAT(-AP) resource content with shapes"},{"refs":[{"id":"ref-for-discovery\u2461"}],"title":"2.1. Relating to shapes via dcterms:conformsTo"},{"refs":[{"id":"ref-for-discovery\u2462"}],"title":"2.2. Relating to shapes via dcat:qualifiedRelation"},{"refs":[{"id":"ref-for-discovery\u2463"}],"title":"3. Shape relationship roles"}],"url":"#discovery"},
 "distribution": {"dfnID":"distribution","dfnText":"Distribution","external":false,"refSections":[{"refs":[{"id":"ref-for-distribution"}],"title":"1.2. Terminology"},{"refs":[{"id":"ref-for-distribution\u2460"}],"title":"2.1. Relating to shapes via dcterms:conformsTo"},{"refs":[{"id":"ref-for-distribution\u2461"}],"title":"2.2. Relating to shapes via dcat:qualifiedRelation"}],"url":"#distribution"},
-"input-shacl-shape": {"dfnID":"input-shacl-shape","dfnText":"input SHACL shape","external":false,"refSections":[{"refs":[{"id":"ref-for-input-shacl-shape"},{"id":"ref-for-input-shacl-shape\u2460"}],"title":"3. Shape relationship roles"},{"refs":[{"id":"ref-for-input-shacl-shape\u2461"},{"id":"ref-for-input-shacl-shape\u2462"}],"title":"4.1. Discovery request"},{"refs":[{"id":"ref-for-input-shacl-shape\u2463"},{"id":"ref-for-input-shacl-shape\u2464"}],"title":"4.4. Relevance assessment"},{"refs":[{"id":"ref-for-input-shacl-shape\u2465"}],"title":"4.5. Presentation of results"}],"url":"#input-shacl-shape"},
+"input-shacl-shape": {"dfnID":"input-shacl-shape","dfnText":"input SHACL shape","external":false,"refSections":[{"refs":[{"id":"ref-for-input-shacl-shape"},{"id":"ref-for-input-shacl-shape\u2460"},{"id":"ref-for-input-shacl-shape\u2461"}],"title":"3. Shape relationship roles"},{"refs":[{"id":"ref-for-input-shacl-shape\u2462"},{"id":"ref-for-input-shacl-shape\u2463"}],"title":"4.1. Discovery request"},{"refs":[{"id":"ref-for-input-shacl-shape\u2464"},{"id":"ref-for-input-shacl-shape\u2465"}],"title":"4.4. Relevance assessment"},{"refs":[{"id":"ref-for-input-shacl-shape\u2466"}],"title":"4.5. Presentation of results"}],"url":"#input-shacl-shape"},
 "input-sparql-query": {"dfnID":"input-sparql-query","dfnText":"input SPARQL query","external":false,"refSections":[{"refs":[{"id":"ref-for-input-sparql-query"}],"title":"4.1. Discovery request"},{"refs":[{"id":"ref-for-input-sparql-query\u2460"},{"id":"ref-for-input-sparql-query\u2461"}],"title":"4.4. Relevance assessment"},{"refs":[{"id":"ref-for-input-sparql-query\u2462"}],"title":"4.5. Presentation of results"}],"url":"#input-sparql-query"},
 "resource": {"dfnID":"resource","dfnText":"Resource","external":false,"refSections":[{"refs":[{"id":"ref-for-resource"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-resource\u2460"}],"title":"1.2. Terminology"},{"refs":[{"id":"ref-for-resource\u2461"},{"id":"ref-for-resource\u2462"}],"title":"2. Describing DCAT(-AP) resource content with shapes"},{"refs":[{"id":"ref-for-resource\u2463"},{"id":"ref-for-resource\u2464"}],"title":"2.1. Relating to shapes via dcterms:conformsTo"},{"refs":[{"id":"ref-for-resource\u2465"}],"title":"2.2. Relating to shapes via dcat:qualifiedRelation"}],"url":"#resource"},
 "shape": {"dfnID":"shape","dfnText":"Shape","external":false,"refSections":[{"refs":[{"id":"ref-for-shape"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-shape\u2460"},{"id":"ref-for-shape\u2461"}],"title":"2. Describing DCAT(-AP) resource content with shapes"},{"refs":[{"id":"ref-for-shape\u2462"},{"id":"ref-for-shape\u2463"},{"id":"ref-for-shape\u2464"},{"id":"ref-for-shape\u2465"}],"title":"2.1. Relating to shapes via dcterms:conformsTo"},{"refs":[{"id":"ref-for-shape\u2466"},{"id":"ref-for-shape\u2467"},{"id":"ref-for-shape\u2468"}],"title":"2.2. Relating to shapes via dcat:qualifiedRelation"},{"refs":[{"id":"ref-for-shape\u2460\u24ea"},{"id":"ref-for-shape\u2460\u2460"},{"id":"ref-for-shape\u2460\u2461"}],"title":"3. Shape relationship roles"}],"url":"#shape"},
-"shape-role": {"dfnID":"shape-role","dfnText":"shape role","external":false,"refSections":[{"refs":[{"id":"ref-for-shape-role"}],"title":"3. Shape relationship roles"},{"refs":[{"id":"ref-for-shape-role\u2460"}],"title":"4.1. Discovery request"},{"refs":[{"id":"ref-for-shape-role\u2461"}],"title":"4.3. Extraction of associated shapes"}],"url":"#shape-role"},
-"shape-role-scheme": {"dfnID":"shape-role-scheme","dfnText":"shape role scheme","external":false,"refSections":[],"url":"#shape-role-scheme"},
+"shape-role": {"dfnID":"shape-role","dfnText":"shape role","external":false,"refSections":[{"refs":[{"id":"ref-for-shape-role"},{"id":"ref-for-shape-role\u2460"},{"id":"ref-for-shape-role\u2461"}],"title":"3. Shape relationship roles"},{"refs":[{"id":"ref-for-shape-role\u2462"}],"title":"4.1. Discovery request"},{"refs":[{"id":"ref-for-shape-role\u2463"}],"title":"4.3. Extraction of associated shapes"}],"url":"#shape-role"},
 };
 
 document.addEventListener("DOMContentLoaded", ()=>{
