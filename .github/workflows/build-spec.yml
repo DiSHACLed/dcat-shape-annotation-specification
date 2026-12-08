@@ -1,4 +1,4 @@
-name: Build discovery spec
+name: Build DCAT shape annotation spec
 on:
   workflow_dispatch: {}
   pull_request: {}
