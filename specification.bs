@@ -25,6 +25,7 @@ spec: DISHACLED-SUBSUMPTION; urlPrefix: https://dishacled.github.io/subsumption-
     text: contained; url: #contained
     text: weakly rejected; url: #weakly-rejected
     text: rejected; url: #rejected
+    text: rejection guarantee; url: #rejection-guarantee
 </pre>
 
 <pre class='biblio'>
@@ -916,4 +917,9 @@ including those removed by role-based filtering, together with the shapes that t
 In this last step, (labeled as 5️⃣ in [Figure 4](#figure-4)) the client returns an ordered (sub-)set of resource identifiers ([IRI](https://www.rfc-editor.org/rfc/rfc3987#section-2))
 from the considered data catalogs, labeled according to their relevance degree, their [=subsumption result=],
 with respect to the given input constraints ([=input SHACL shape=] | [=input SPARQL query=]).
-The client orders the returned resources, and may leave out [=rejected=] ones, as specified in [[!DISHACLED-SUBSUMPTION]].
+A client should order returned resources by the aggregate result of their [=subsumption result=] ([[!DISHACLED-SUBSUMPTION]]).
+Resources with equal aggregate results may be ordered using application-specific criteria. A client may omit [=rejected=]
+resources from the returned subset, but must preserve their classification when they are included. Omitting them does not
+discard a resource that could have satisfied the input constraints, by the [=rejection guarantee=] of the algorithm.
+A client must not omit resources classified [=weakly rejected=] on the same grounds, because an open shape that simply does not
+declare a property is not evidence that the property is absent.
