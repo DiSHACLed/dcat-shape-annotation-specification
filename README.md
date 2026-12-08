@@ -3,4 +3,4 @@ Specification of how DCAT-AP descriptions of RDF datasets, distributions, and da
 
 `20250422142901-describing_microservices.md` is an exploratory note on describing microservices with DCAT and SHACL; its final place is still to be decided.
 
-Extracted, with the subsumption specification, from [discovery-specification](https://github.com/DiSHACLed/discovery-specification), which they replace; the commits that touched this content keep their history here, each with an `Extracted-from:` trailer naming its original commit.
+This repository was discovery-specification, renamed when the DCAT shape annotation and subsumption specifications were extracted from it to replace it. The original history, up to and including the merge of PR #11, is kept under the tag [`discovery-specification-final`](https://github.com/DiSHACLed/dcat-shape-annotation-specification/tree/discovery-specification-final). The history on `main` keeps only the commits that touched this specification's content, each with an `Extracted-from:` trailer naming its original commit.
