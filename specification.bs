@@ -8,20 +8,23 @@ Default Biblio Status: snapshot
 URL: https://dishacled.github.io/dcat-shape-annotation-specification/
 Repository: https://github.com/DiSHACLed/dcat-shape-annotation-specification/
 Editor: Julián Rojas, Ghent University - imec http://idlab.ugent.be/, julianandres.rojasmelendez@ugent.be
-Abstract: This specification defines how DCAT-AP descriptions of RDF datasets, distributions, and data services can be annotated with SHACL shapes that describe their content, or the data that a data service expects and produces, and defines roles that qualify these annotations.
+Abstract: This specification defines how DCAT-AP descriptions of RDF datasets, distributions, and data services can be annotated with SHACL shapes that describe their content, or the data that a data service expects and produces, and defines roles that qualify these annotations. It also outlines how a client discovers the datasets and data services of annotated catalogs that are relevant to a given SHACL shape or SPARQL query.
 </pre>
 
-<pre class='biblio'>
-{
-    "DISHACLED-DISCOVERY": {
-    "authors": [
-        "Julián Rojas"
-    ],
-    "href": "https://dishacled.github.io/discovery-specification/",
-    "title": "DiSHACLed Dataset and Data Service Discovery",
-    "status": "LD"
-  }
-}
+<pre class='anchors'>
+spec: RDF11-CONCEPTS; urlPrefix: https://www.w3.org/TR/rdf11-concepts/; type: dfn
+    text: RDF dataset; url: #dfn-rdf-dataset
+    text: named graph; url: #dfn-named-graph
+spec: DISHACLED-SUBSUMPTION; urlPrefix: https://dishacled.github.io/subsumption-specification/; type: dfn
+    text: query-shape subsumption algorithm; url: #query-shape-subsumption-algorithm
+    text: input shape; url: #input-shape
+    text: input query; url: #input-query
+    text: resource shapes; url: #resource-shapes
+    text: available shapes; url: #available-shapes
+    text: subsumption result; url: #subsumption-result-definition
+    text: contained; url: #contained
+    text: weakly rejected; url: #weakly-rejected
+    text: rejected; url: #rejected
 </pre>
 
 <pre class='biblio'>
@@ -144,9 +147,8 @@ of their content (for datasets) and expected inputs/outputs (for data services) 
 and it defines roles that qualify such descriptions ([[#roles]]).
 
 Machines can then determine from a catalog alone whether a [=resource=] is relevant to formal constraints, such as a SHACL
-shape or a SPARQL query, describing the data they need. The DiSHACLed discovery specification [[DISHACLED-DISCOVERY]]
-defines how a [=client=] discovers relevant resources over DCAT-AP [=catalogs=] annotated in this way, using the
-subsumption relations defined in [[DISHACLED-SUBSUMPTION]].
+shape or a SPARQL query, describing the data they need. Section [[#discovery-flow]] outlines how a [=client=] discovers relevant
+resources over DCAT-AP [=catalogs=] annotated in this way, using the subsumption relations defined in [[DISHACLED-SUBSUMPTION]].
 This contributes to realising the full potential of DCAT-AP not only as a tool for publishing metadata for humans
 but also as a foundation for automated data ecosystems.
 
@@ -212,8 +214,8 @@ Within this document, the following namespace prefix bindings are used:
 - <dfn>Resource</dfn> refers to the generic term encompassing [=datasets=], [=distributions=] and [=data services=], defined in [[!VOCAB-DCAT-3]] as `dcat:Resource`
 - <dfn>Catalog</dfn> refers to a [[!VOCAB-DCAT-3]] resource of type `dcat:Catalog`.
 - <dfn>Shape</dfn> refers to a [[!SHACL]] `sh:NodeShape` that formally describes constraints over RDF data.
-- <dfn>Discovery</dfn> refers to the process specified in [[DISHACLED-DISCOVERY]] for identifying relevant RDF [=resources=] over one or more [=catalogs=].
-- <dfn>Client</dfn> refers to a client application that performs [=discovery=] as specified in [[DISHACLED-DISCOVERY]].
+- <dfn>Discovery</dfn> refers to the process outlined in [[#discovery-flow]] for identifying relevant RDF [=resources=] over one or more [=catalogs=].
+- <dfn>Client</dfn> refers to a client application that performs [=discovery=], using the [=query-shape subsumption algorithm=] of [[DISHACLED-SUBSUMPTION]].
 
 # Describing DCAT(-AP) resource content with shapes # {#dcat-shapes}
 
@@ -222,7 +224,7 @@ specifically referring to RDF [=datasets=] or [=data services=],
 can be extended to include references to data [=shapes=] that semantically describe their content.
 The extensions are designed to be minimal and compatible with existing DCAT-AP profiles.
 
-Note: The discovery process [[DISHACLED-DISCOVERY]] and the subsumption algorithm it relies on [[DISHACLED-SUBSUMPTION]] are designed to support all the following data model extensions.
+Note: The discovery process ([[#discovery-flow]]) and the subsumption algorithm it relies on [[DISHACLED-SUBSUMPTION]] are designed to support all the following data model extensions.
 In the presence of more than one alternative, a [=discovery=] [=client=] will not prioritise any of them and should treat them as a logical OR relation.
 
 Note: A [=shape=] linked to a [=resource=] may declare [[SHACL]] targets, such as `sh:targetClass`, to state which nodes
@@ -398,12 +400,12 @@ classDiagram
 
 In practice, for the [=discovery=] process, a [=client=] needs to traverse the property path `dcat:qualifiedRelation/dcterms:relation`,
 in search for an associated [=shape=]. This specification does not mandate a specific role concept value via `dcat:hadRole`.
-A discovery client must assess all existing qualified relations (see [[DISHACLED-DISCOVERY]]).
+A discovery client must assess all existing qualified relations (see [[#discovery-flow]]).
 
 Note: [[!VOCAB-DCAT-3]] suggests the use of coded term lists such as [[IANA-RELATIONS]], or [[ISO-19115-1]],
 to specify a `dcat:Relationship` role via the `dcat:hadRole` property.
 However no established standard vocabulary currently exists for defining a role type that specifically conveys a relationship between a data resource and an associated [=shape=].
-Section [[#roles]] defines roles for this purpose, and [[DISHACLED-DISCOVERY]] how a discovery client uses them to identify associated shapes.
+In section [[#roles]], we discuss how a discovery client may handle qualified relations to identify associated shapes.
 
 **Example 2** shows corresponding RDF representations for a dataset and data service, respectively linked to their shapes via `dcat:qualifiedRelation`.
 According to [[!VOCAB-DCAT-3]], the domain of `dcat:qualifiedRelation` is `dcat:Resource`, which excludes `dcat:Distribution` instances.
@@ -641,16 +643,222 @@ disc:outputShape a dcat:Role ;
 ```
 
 The two concepts are disjoint: a single `dcat:Relationship` must not carry both `disc:inputShape` and `disc:outputShape` as
-values of `dcat:hadRole`.
+values of `dcat:hadRole`. A [=client=] that encounters such contradiction must treat its role as undetermined and assess the
+shape without role-based filtering.
 
-A role qualifies the `dcat:Relationship` between a resource and a shape, not the shape itself: a shape related to a
-[=data service=] with one role may still be referenced through `sh:node` by a shape related with the other role,
-for instance when the output shape of a service reuses its input shape to describe part of the data it produces.
-How a [=discovery=] [=client=] uses roles to select the shapes it assesses, including the role it may be given for its
-own input, is defined in [[DISHACLED-DISCOVERY]].
+When a user assigns one of these roles, as the <dfn>shape role</dfn> of an [=input shape=] supplied in a discovery request ([[#discovery-flow]]),
+a [=client=] should use the complementary role to select the shapes of a candidate [=data service=] for relevance assessment:
 
-Issue: The roles keep the `disc:` namespace, `https://dishacled.github.io/discovery-specification/#`, of the specification
-they were first defined in. Whether to move them to a namespace of this specification is to be decided before they are
-published, as is their spelling: this section and [[DISHACLED-DISCOVERY]] write `disc:inputShape` and `disc:outputShape`,
-whereas [Example 2](#example-2) and `disc-roles.ttl` write `disc:InputShape` and `disc:OutputShape`.
+- a user-provided shape with role `disc:inputShape` should be assessed against candidate shapes with role `disc:outputShape` and must disregard shapes with role `disc:inputShape`.
+- a user-provided shape with role `disc:outputShape` should be assessed against candidate shapes with role `disc:inputShape` and must disregard shapes with role `disc:outputShape`.
 
+If the user does not indicate a role for the provided shape, or a candidate shape has no `dcat:hadRole`, the [=client=]
+must not exclude the candidate based on role. In that case, relevance is assessed without role-based filtering as specified
+in [[#discovery-flow]].
+
+Role-based filtering does not apply to nested `sh:node` references. 
+A role qualifies the `dcat:Relationship` between a resource and a shape, 
+not the shape themselves (see [Example 4](#example-4)).
+Nonetheless, a client must resolve all nested shape references, including shapes removed by role-based filtering, 
+since an unresolved reference can lower an otherwise [=contained=] result: these shapes are among the
+[=available shapes=] of the assessment ([[#discovery-flow]]).
+
+<div class=example id="example-4">
+A geocoding [=data service=] takes postal addresses as input and returns the corresponding places, with their coordinates, as output.
+Its output shape reuses its input shape through `sh:node` to describe the address of each place.
+```turtle
+ex:geocoder a dcat:DataService;
+    dcterms:title "Geocoding service";
+    dcat:endpointURL <https://example.org/geocode>;
+    dcat:qualifiedRelation [
+        a dcat:Relationship;
+        dcat:hadRole disc:inputShape;
+        dcterms:relation ex:AddressShape
+    ], [
+        a dcat:Relationship;
+        dcat:hadRole disc:outputShape;
+        dcterms:relation ex:PlaceShape
+    ].
+
+ex:AddressShape a sh:NodeShape;
+    sh:property [
+        sh:path ex:streetAddress;
+        sh:datatype xsd:string;
+        sh:minCount 1;
+    ], [
+        sh:path ex:postalCode;
+        sh:datatype xsd:string;
+        sh:minCount 1;
+    ].
+
+ex:PlaceShape a sh:NodeShape;
+    sh:targetClass ex:Place;
+    sh:property [
+        sh:path ex:latitude;
+        sh:datatype xsd:decimal;
+        sh:minCount 1;
+    ], [
+        sh:path ex:longitude;
+        sh:datatype xsd:decimal;
+        sh:minCount 1;
+    ], [
+        sh:path ex:address;
+        sh:node ex:AddressShape;
+        sh:minCount 1;
+    ].
+```
+A discovery request provides the following [=input shape=], asking for places with a latitude and the postal code of their address,
+together with the [=shape role=] `disc:inputShape`.
+```turtle
+ex:MyPlaceShape a sh:NodeShape;
+    sh:targetClass ex:Place;
+    sh:property [
+        sh:path ex:latitude;
+        sh:minCount 1;
+    ], [
+        sh:path ex:address;
+        sh:node ex:MyAddressShape;
+        sh:minCount 1;
+    ].
+
+ex:MyAddressShape a sh:NodeShape;
+    sh:property [
+        sh:path ex:postalCode;
+        sh:minCount 1;
+    ].
+```
+</div>
+
+Given that role, the client disregards the `disc:inputShape` relationship of `ex:geocoder` (i.e., `ex:AddressShape`),
+so `ex:PlaceShape` is its only considered [=resource shape=].
+The `sh:node` reference of `ex:PlaceShape` still resolves to `ex:AddressShape`, 
+which subsumes the nested path that leads to `ex:postalCode` in the [=input shape=],
+and the service is classified as [=contained=].
+However, if the client would have fully discarded `ex:AddressShape` along with its relationship, 
+the nested path on `ex:address` would remain unevaluated,
+and would only be compared with `ex:PlaceShape`, 
+which is open and does not declare `ex:postalCode`.
+That pattern, and therefore the service, would then be wrongly [=weakly rejected=].
+
+Issue: The roles use the `disc:` namespace, `https://dishacled.github.io/discovery-specification/#`, of the discovery
+specification, which is to be retired now that its content lives in this specification and in [[DISHACLED-SUBSUMPTION]].
+They need a namespace that stays resolvable, such as one of this specification, before they are published. Their spelling
+is to be settled as well: this section writes `disc:inputShape` and `disc:outputShape`, whereas [Example 2](#example-2)
+and `disc-roles.ttl` write `disc:InputShape` and `disc:OutputShape`.
+
+# Discovery over annotated catalogs # {#discovery-flow}
+
+<div class=note>
+
+A [=client=] can use the annotations of [[#dcat-shapes]] to discover the [=resources=] of one or more [=catalogs=] that are
+relevant to a set of formal constraints. [Figure 4](#figure-4) shows the logical flow of such a discovery process, and its
+steps are described below. The relevance of each resource is determined by the [=query-shape subsumption algorithm=]
+defined in [[!DISHACLED-SUBSUMPTION]].
+
+<figure id="figure-4">
+    <figcaption>
+        Overview of a discovery process's logical sequence. 
+    </figcaption>
+<xmp class=mermaid>
+sequenceDiagram
+  actor U as user
+  participant I as :SHACL/SPARQL input
+  participant A as discovery app
+  participant C as DCAT(-AP) catalog
+  participant R as RDF dataset / distribution / data service
+
+  U->>A: 1️⃣ discovery request
+  loop for each catalog
+    A->>+C: 2️⃣ fetch catalog
+    C-->>-A: return catalog quads
+    loop for each resource
+      A->>+R: 3️⃣ extract associated shape
+      R-->>-A: return shape quads
+      A->>+A: 4️⃣ assess resource
+      I->>A: query/shape input
+      deactivate A
+    end
+  end
+  A->>U: 5️⃣ return matching resources
+</xmp>
+</figure>
+
+1. **Discovery request** (1️⃣): a client starts a discovery process when it receives a set of formal constraints, expressed
+    either as an [=input shape=] (a SHACL shape, in any RDF serialization) or as an [=input query=] (a SPARQL query);
+    optionally, a [=shape role=] for an input shape ([[#roles]]), which only makes sense with an input shape and is
+    ignored together with an input query; and optionally, a set of catalog URLs
+    ([IRIs](https://www.rfc-editor.org/rfc/rfc3987#section-2)), each pointing to a dereferenceable RDF representation of a
+    [=catalog=]. Alternatively, a client may operate over previously retrieved catalogs.
+2. **Catalog retrieval** (2️⃣): the client retrieves the RDF representation of each catalog with an HTTP GET request to its
+    URL, in any RDF serialization (e.g. [[TURTLE]], [[JSON-LD11]], etc.). It may retrieve several catalogs in parallel, or
+    locally cache them, to optimise the overall performance of the discovery process.
+3. **Extraction of associated shapes** (3️⃣): the client identifies all resources of type `dcat:Dataset`,
+    `dcat:Distribution`, and `dcat:DataService`, and extracts the shapes associated with each of them through all three
+    annotations of [[#dcat-shapes]], which are mutually inclusive. For annotations through `dcat:qualifiedRelation`, it
+    retains the role of each relationship ([[#roles]]). The following SPARQL queries express equivalent operations for
+    [[#conforms-to]], [[#qualified-relation]], and [[#shapes-graph]], respectively:
+
+    ```sparql
+    PREFIX sh: <http://www.w3.org/ns/shacl#>
+    PREFIX dcterms: <http://purl.org/dc/terms/>
+    PREFIX dcat: <http://www.w3.org/ns/dcat#>
+
+    SELECT ?resource ?shape WHERE {
+        VALUES ?type { dcat:Dataset dcat:Distribution dcat:DataService }
+
+        ?resource a ?type;
+            dcterms:conformsTo ?shape.
+
+        ?shape a sh:NodeShape.
+    }
+    ```
+
+    ```sparql
+    PREFIX sh: <http://www.w3.org/ns/shacl#>
+    PREFIX dcterms: <http://purl.org/dc/terms/>
+    PREFIX dcat: <http://www.w3.org/ns/dcat#>
+
+    SELECT ?resource ?shape ?role WHERE {
+        VALUES ?type { dcat:Dataset dcat:DataService }
+
+        ?resource a ?type;
+            dcat:qualifiedRelation ?relation.
+
+        ?relation dcterms:relation ?shape.
+        OPTIONAL { ?relation dcat:hadRole ?role. }
+
+        ?shape a sh:NodeShape.
+    }
+    ```
+
+    ```sparql
+    PREFIX sh: <http://www.w3.org/ns/shacl#>
+    PREFIX dcterms: <http://purl.org/dc/terms/>
+    PREFIX dcat: <http://www.w3.org/ns/dcat#>
+
+    SELECT ?resource ?shape WHERE {
+        VALUES ?type { dcat:Dataset dcat:Distribution dcat:DataService }
+
+        ?resource a ?type;
+            sh:shapesGraph ?shapesGraph.
+
+        GRAPH ?shapesGraph {
+            ?shape a sh:NodeShape.
+        }
+    }
+    ```
+
+    These queries assume that the RDF quads of both resources and associated shapes are locally available as part of a
+    catalog RDF document. A shape linked as a remote resource is retrieved by dereferencing its
+    [IRI](https://www.rfc-editor.org/rfc/rfc3987#section-2). The [[#shapes-graph]] annotation requires a catalog serialized
+    in an RDF syntax that supports [=RDF datasets=] and [=named graphs=] (e.g., N-Quads [[N-QUADS]], TriG [[TRIG]]).
+4. **Relevance assessment** (4️⃣): the client applies the [=query-shape subsumption algorithm=] once per candidate
+    resource, which yields one [=subsumption result=] for it. Its inputs are the input shape or input query; as
+    [=resource shapes=], the shapes extracted for the resource that remain after role-based filtering ([[#roles]]), if
+    applicable; and as [=available shapes=], the shapes extracted for the resource, including those removed by role-based
+    filtering, together with the shapes that their `sh:node` references lead to.
+5. **Presentation of results** (5️⃣): the client returns an ordered (sub-)set of resource identifiers
+    ([IRIs](https://www.rfc-editor.org/rfc/rfc3987#section-2)) from the considered catalogs, labeled with their
+    [=subsumption result=], and ordered, and possibly without [=rejected=] resources, as specified in [[DISHACLED-SUBSUMPTION]].
+
+</div>
