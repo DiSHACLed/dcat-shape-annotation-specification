@@ -9,7 +9,7 @@ URL: https://dishacled.github.io/dcat-shape-annotation-specification/
 Repository: https://github.com/DiSHACLed/dcat-shape-annotation-specification/
 Editor: Julián Rojas, Ghent University - imec http://idlab.ugent.be/, julianandres.rojasmelendez@ugent.be
 Editor: Arthur Vercruysse, Ghent University - imec http://idlab.ugent.be/, arthur.vercruysse@ugent.be
-Abstract: This specification defines how DCAT-AP descriptions of RDF datasets, distributions, and data services can be annotated with SHACL shapes that describe their content, or the data that a data service expects and produces, and defines roles that qualify these annotations. It also specifies how a client discovers the datasets and data services of annotated catalogs that are relevant to a given SHACL shape or SPARQL query.
+Abstract: This specification defines how DCAT-AP descriptions of RDF datasets, distributions, and data services can be annotated with SHACL shapes that describe their content, or the data that a data service expects and returns, and how roles qualify these annotations. It also specifies how a client discovers the datasets and data services of annotated catalogs that are relevant to a given SHACL shape or SPARQL query.
 </pre>
 
 <pre class='anchors'>
@@ -42,6 +42,16 @@ spec: DISHACLED-SUBSUMPTION; urlPrefix: https://dishacled.github.io/subsumption-
 }
 </pre>
 
+<pre class='biblio'>
+{
+    "HYDRA-CORE": {
+    "href": "https://www.hydra-cg.com/spec/latest/core/",
+    "title": "Hydra Core Vocabulary",
+    "publisher": "Hydra W3C Community Group",
+    "status": "Draft Community Group Report"
+  }
+}
+</pre>
 <pre class='biblio'>
 {
     "LDPATTERNS": {
@@ -159,7 +169,7 @@ they need support for automated identification of datasets and services that mat
 This specification addresses the publishing side of this gap: it defines how DCAT-AP descriptions of RDF [[!RDF11-CONCEPTS]]
 [=datasets=] and [=data services=] can be extended to include semantic descriptions, in the form of [[!SHACL]] [=shapes=],
 of their content (for datasets) and expected inputs/outputs (for data services) ([[#dcat-shapes]]),
-and it defines roles that qualify such descriptions ([[#roles]]).
+and how roles qualify such descriptions ([[#roles]]).
 
 Machines can then determine from a catalog alone whether a [=resource=] is relevant to formal constraints, such as a SHACL
 shape or a SPARQL query, describing the data they need. Section [[#logical-flow]] specifies how a [=client=] discovers relevant
@@ -184,9 +194,9 @@ Within this document, the following namespace prefix bindings are used:
             <td>[[!VOCAB-DCAT-3]]</td>
         </tr>
         <tr>
-            <td>disc:</td>
-            <td><a href='https://dishacled.github.io/discovery-specification/#'>https://dishacled.github.io/discovery-specification/#</a></td>
-            <td>This specification</td>
+            <td>hydra:</td>
+            <td><a href='http://www.w3.org/ns/hydra/core#'>http://www.w3.org/ns/hydra/core#</a></td>
+            <td>[[!HYDRA-CORE]]</td>
         </tr>
         <tr>
             <td>dcterms:</td>
@@ -458,11 +468,11 @@ According to [[!VOCAB-DCAT-3]], the domain of `dcat:qualifiedRelation` is `dcat:
         dcterms:title "My data service";
         dcat:qualifiedRelation [
             a dcat:Relationship;
-            dcat:hadRole disc:InputShape; # this is optional
+            dcat:hadRole hydra:expects; # this is optional
             dcterms:relation ex:myShape
         ], [
             a dcat:Relationship;
-            dcat:hadRole disc:OutputShape; # this is optional
+            dcat:hadRole hydra:returns; # this is optional
             dcterms:relation ex:myOtherShape
         ].
 
@@ -624,48 +634,27 @@ Shape relationship roles provide guidance to a [=discovery=] [=client=] on wethe
 is meaningful or not. They are applicable only to shape descriptions expressed through `dcat:qualifiedRelation`
 ([[#qualified-relation]]), where the role is the value of `dcat:hadRole` on the corresponding `dcat:Relationship`.
 
-In [[!VOCAB-DCAT-3]], `dcat:Role` is a subclass of `skos:Concept` and the value of `dcat:hadRole` is a role *instance*. 
-Accordingly, this specification defines the roles below as concepts of a <dfn export>shape role scheme</dfn>, identified by
-`disc:ShapeRoles`:
+In [[!VOCAB-DCAT-3]], the value of `dcat:hadRole` is a `dcat:Role`, a subclass of `skos:Concept`, and DCAT recommends
+taking role values from a controlled vocabulary, such as the IANA Registry of Link Relations. Rather than defining roles
+of its own, this specification uses two terms of the Hydra Core Vocabulary [[!HYDRA-CORE]] as the roles of the shapes of a
+[=data service=]:
 
-- <dfn id="InputShape" export><code>disc:inputShape</code></dfn> identifies a [=shape=] that describes data accepted as input by a [=data service=].
-- <dfn id="OutputShape" export><code>disc:outputShape</code></dfn> identifies a [=shape=] that describes data produced as output by a [=data service=].
+- `hydra:expects`, "the information expected by the Web API", identifies a [=shape=] that describes data accepted as input by a [=data service=].
+- `hydra:returns`, "the information returned by the Web API on success", identifies a [=shape=] that describes data produced as output by a [=data service=].
 
-The following RDF statements formally express these definitions:
+Note: Like IANA link relations, `hydra:expects` and `hydra:returns` are relation types, here used as role values. Hydra
+defines them as properties of an operation of a Web API; this specification uses their IRIs and meaning, not their domain
+and range.
 
-```turtle
-@prefix dcat: <http://www.w3.org/ns/dcat#>.
-@prefix dcterms: <http://purl.org/dc/terms/>.
-@prefix disc: <https://dishacled.github.io/discovery-specification/#>.
-@prefix skos: <http://www.w3.org/2004/02/skos/core#>.
+A single `dcat:Relationship` must not carry both `hydra:expects` and `hydra:returns` as values of `dcat:hadRole`.
+A [=client=] that encounters such a contradiction must treat its role as undetermined and assess the shape without
+role-based filtering.
 
-disc:ShapeRoles
-	a skos:ConceptScheme ;
-	dcterms:title "Shape relationship roles"@en ;
-	skos:hasTopConcept disc:inputShape, disc:outputShape .
-
-disc:inputShape a dcat:Role ;
-	skos:prefLabel "Input shape role"@en ;
-	skos:definition "A role identifying a data shape that describes data accepted as input by a data service."@en ;
-	skos:topConceptOf disc:ShapeRoles ;
-	skos:inScheme disc:ShapeRoles .
-
-disc:outputShape a dcat:Role ;
-	skos:prefLabel "Output shape role"@en ;
-	skos:definition "A role identifying a data shape that describes data produced as output by a data service."@en ;
-	skos:topConceptOf disc:ShapeRoles ;
-	skos:inScheme disc:ShapeRoles .
-```
-
-The two concepts are disjoint: a single `dcat:Relationship` must not carry both `disc:inputShape` and `disc:outputShape` as
-values of `dcat:hadRole`. A [=client=] that encounters such contradiction must treat its role as undetermined and assess the
-shape without role-based filtering.
-
-When a user assigns one of these roles to an [=input shape=] supplied in a discovery request (see [[#starting-from]]), 
-a [=client=] should use the complementary role to select the shapes of a candidate [=data service=] for relevance assessment:
-
-- a user-provided shape with role `disc:inputShape` should be assessed against candidate shapes with role `disc:outputShape` and must disregard shapes with role `disc:inputShape`.
-- a user-provided shape with role `disc:outputShape` should be assessed against candidate shapes with role `disc:inputShape` and must disregard shapes with role `disc:outputShape`.
+When a user gives a [=shape role=] with the [=input SHACL shape=] of a discovery request (see [[#starting-from]]), the role
+describes that shape from the user's side: with `hydra:expects`, the user expects to receive data of that shape; with
+`hydra:returns`, the user provides it. A matching [=data service=] plays the opposite part: it returns the data the user
+expects, or expects the data the user provides. A [=client=] must therefore leave out the shapes of a candidate
+[=data service=] whose role equals the given [=shape role=].
 
 If the user does not indicate a role for the provided shape, or a candidate shape has no `dcat:hadRole`, the [=client=]
 must not exclude the candidate based on role. In that case, relevance is assessed without role-based filtering as specified
@@ -686,11 +675,11 @@ ex:geocoder a dcat:DataService;
     dcat:endpointURL <https://example.org/geocode>;
     dcat:qualifiedRelation [
         a dcat:Relationship;
-        dcat:hadRole disc:inputShape;
+        dcat:hadRole hydra:expects;
         dcterms:relation ex:AddressShape
     ], [
         a dcat:Relationship;
-        dcat:hadRole disc:outputShape;
+        dcat:hadRole hydra:returns;
         dcterms:relation ex:PlaceShape
     ].
 
@@ -722,7 +711,7 @@ ex:PlaceShape a sh:NodeShape;
     ].
 ```
 A discovery request provides the following [=input SHACL shape=], asking for places with a latitude and the postal code of their address,
-together with the [=shape role=] `disc:inputShape`.
+together with the [=shape role=] `hydra:expects`.
 ```turtle
 ex:MyPlaceShape a sh:NodeShape;
     sh:targetClass ex:Place;
@@ -743,7 +732,7 @@ ex:MyAddressShape a sh:NodeShape;
 ```
 </div>
 
-Given that role, the client disregards the `disc:inputShape` relationship of `ex:geocoder` (i.e., `ex:AddressShape`),
+Given that role, the client disregards the `hydra:expects` relationship of `ex:geocoder` (i.e., `ex:AddressShape`),
 so `ex:PlaceShape` is its only considered [=resource shape=].
 The `sh:node` reference of `ex:PlaceShape` still resolves to `ex:AddressShape`, 
 which subsumes the nested path that leads to `ex:postalCode` in the [=input SHACL shape=],
@@ -753,12 +742,6 @@ the nested path on `ex:address` would remain unevaluated,
 and would only be compared with `ex:PlaceShape`, 
 which is open and does not declare `ex:postalCode`.
 That pattern, and therefore the service, would then be wrongly [=weakly rejected=].
-
-Issue: The roles use the `disc:` namespace, `https://dishacled.github.io/discovery-specification/#`, of the discovery
-specification, which is to be retired now that its content lives in this specification and in [[DISHACLED-SUBSUMPTION]].
-They need a namespace that stays resolvable, such as one of this specification, before they are published. Their spelling
-is to be settled as well: this section writes `disc:inputShape` and `disc:outputShape`, whereas [Example 2](#example-2)
-and `disc-roles.ttl` write `disc:InputShape` and `disc:OutputShape`.
 
 # Discovery logical flow # {#logical-flow}
 
