@@ -253,9 +253,10 @@ The extensions are designed to be minimal and compatible with existing DCAT-AP p
 Note: The [[#logical-flow]] and related [=query-shape subsumption algorithm=] [[DISHACLED-SUBSUMPTION]] are designed to support all the following data model extensions.
 In the presence of more than one alternative, a [=discovery=] [=client=] will not prioritise any of them and should treat them as a logical OR relation.
 
-Note: A [=shape=] linked to a [=resource=] may declare [[SHACL]] targets, such as `sh:targetClass`, to state which nodes
+Note: A [=shape=] linked to a [=resource=] should declare [[SHACL]] targets, such as `sh:targetClass`, to state which nodes
 of the resource's data it describes. A [=discovery=] [=client=] takes them into account ([[DISHACLED-SUBSUMPTION]]): a shape with
-targets describes the nodes of its targets only, while a shape without targets is taken to describe any node.
+targets describes the nodes of its targets only, while a shape without targets, which in SHACL applies to no node on its
+own, is ignored. Such a shape still counts where another shape references it through `sh:node`.
 
 ## Relating to shapes via `dcterms:conformsTo` ## {#conforms-to}
 
@@ -707,6 +708,7 @@ ex:geocoder a dcat:DataService;
     ].
 
 ex:AddressShape a sh:NodeShape;
+    sh:targetClass ex:Address;
     sh:property [
         sh:path ex:streetAddress;
         sh:datatype xsd:string;
@@ -773,6 +775,7 @@ geocoder of [Example 4](#example-4). The discovery request provides the followin
 [=shape role=] `hydra:returns`.
 ```turtle
 ex:MyStreetShape a sh:NodeShape;
+    sh:targetClass ex:Address;
     sh:property [
         sh:path ex:streetAddress;
         sh:datatype xsd:string;
@@ -787,8 +790,8 @@ assesses its `hydra:expects` relationship in the opposite direction: `ex:Address
 The required triple pattern on `ex:streetAddress` matches `ex:MyStreetShape`, but the one on `ex:postalCode` does not,
 and since `ex:MyStreetShape` is open, the service is classified as [=aligned=]: the provided addresses may lack the postal
 code that the geocoder requires.
-In the direction used with `hydra:expects`, `ex:MyStreetShape` would instead be the input, its only required triple pattern,
-on `ex:streetAddress`, would match `ex:AddressShape`, and the service would be wrongly classified as [=contained=].
+In the direction used with `hydra:expects`, `ex:MyStreetShape` would instead be the input, its required triple patterns,
+on `rdf:type` and `ex:streetAddress`, would match `ex:AddressShape`, and the service would be wrongly classified as [=contained=].
 
 # Discovery logical flow # {#logical-flow}
 
