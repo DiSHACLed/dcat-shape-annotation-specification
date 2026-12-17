@@ -28,6 +28,10 @@ spec: DISHACLED-SUBSUMPTION; urlPrefix: https://dishacled.github.io/subsumption-
     text: weakly rejected; url: #weakly-rejected
     text: rejected; url: #rejected
     text: rejection guarantee; url: #rejection-guarantee
+    text: shape-shape subsumption algorithm; url: #shape-shape-subsumption-algorithm
+    text: required shapes; url: #required-shapes
+    text: provided shapes; url: #provided-shapes
+    text: hierarchy; url: #hierarchy
 </pre>
 
 <pre class='biblio'>
@@ -241,7 +245,7 @@ Within this document, the following namespace prefix bindings are used:
 - <dfn>Catalog</dfn> refers to a [[!VOCAB-DCAT-3]] resource of type `dcat:Catalog`.
 - <dfn>Shape</dfn> refers to a [[!SHACL]] `sh:NodeShape` that formally describes constraints over RDF data.
 - <dfn>Discovery</dfn> refers to the process specified in [[#logical-flow]] for identifying relevant RDF [=resources=] over one or more [=catalogs=].
-- <dfn>Client</dfn> refers to a client application that implements the [=query-shape subsumption algorithm=] [[!DISHACLED-SUBSUMPTION]] and supports the [[#logical-flow]].
+- <dfn>Client</dfn> refers to a client application that implements the [=query-shape subsumption algorithm=] and the [=shape-shape subsumption algorithm=] [[!DISHACLED-SUBSUMPTION]] and supports the [[#logical-flow]].
 
 # Describing DCAT(-AP) resource content with shapes # {#dcat-shapes}
 
@@ -250,7 +254,7 @@ specifically referring to RDF [=datasets=] or [=data services=],
 can be extended to include references to data [=shapes=] that semantically describe their content.
 The extensions are designed to be minimal and compatible with existing DCAT-AP profiles.
 
-Note: The [[#logical-flow]] and related [=query-shape subsumption algorithm=] [[DISHACLED-SUBSUMPTION]] are designed to support all the following data model extensions.
+Note: The [[#logical-flow]] and the related subsumption algorithms [[DISHACLED-SUBSUMPTION]] are designed to support all the following data model extensions.
 In the presence of more than one alternative, a [=discovery=] [=client=] will not prioritise any of them and should treat them as a logical OR relation.
 
 Note: A [=shape=] linked to a [=resource=] should declare [[SHACL]] targets, such as `sh:targetClass`, to state which nodes
@@ -670,15 +674,11 @@ The [=shape role=] also sets the direction of the comparison. With `hydra:expect
 candidate must satisfy the [=input SHACL shape=]: the user looks for data, for instance for the component that precedes a
 given one in a pipeline. With `hydra:returns`, the data the user provides must satisfy the shapes of the candidate: the user
 looks for a data service that accepts that data, for instance for the component that follows a given one in a pipeline.
-The shapes of the candidate then take the place of the input constraints of the [=query-shape subsumption algorithm=], and
-the [=input SHACL shape=] that of its [=resource shapes=] ([[#resource-relevance]], [Example 5](#example-5)).
-
-Note: The [=query-shape subsumption algorithm=] establishes that a resource shape declares, with compatible values, the
-properties that the input requires; it does not establish that the resource shape requires them as well. With
-`hydra:returns`, a candidate is therefore [=contained=] when the [=input SHACL shape=] declares every property that the
-candidate requires, even where it does not require that property itself through `sh:minCount`. Deciding whether all data
-conforming to one shape conforms to another is subsumption between SHACL shapes, which [[DISHACLED-SUBSUMPTION]] leaves to
-future work.
+A client compares an [=input SHACL shape=] with the shapes of a candidate through the
+[=shape-shape subsumption algorithm=]: with `hydra:expects`, or without a shape role, the shapes of the candidate are its
+[=provided shapes=] and the input SHACL shape its [=required shapes|required shape=]; with `hydra:returns`, the input SHACL
+shape is the provided shape and the shapes of the candidate are the required shapes ([[#resource-relevance]],
+[Example 5](#example-5)).
 
 If the user does not indicate a role for the provided shape, or a candidate shape has no `dcat:hadRole`, the [=client=]
 must not exclude the candidate based on role. In that case, relevance is assessed without role-based filtering as specified
@@ -759,15 +759,13 @@ ex:MyAddressShape a sh:NodeShape;
 
 Given that role, the client disregards the `hydra:expects` relationship of `ex:geocoder` (i.e., `ex:AddressShape`),
 so the only [=shape group=] it assesses is that of the `hydra:returns` relationship, with `ex:PlaceShape` as its only
-[=resource shape=].
-The `sh:node` reference of `ex:PlaceShape` still resolves to `ex:AddressShape`, 
-which subsumes the nested path that leads to `ex:postalCode` in the [=input SHACL shape=],
-and the service is classified as [=contained=].
-However, if the client would have fully discarded `ex:AddressShape` along with its relationship, 
-the nested path on `ex:address` would remain unevaluated,
-and would only be compared with `ex:PlaceShape`, 
-which is open and does not declare `ex:postalCode`.
-That pattern, and therefore the service, would then be wrongly [=weakly rejected=].
+[=provided shapes|provided shape=] and `ex:MyPlaceShape` as the [=required shapes|required shape=]. Both target `ex:Place`.
+`ex:PlaceShape` meets the constraint on `ex:latitude`, and the `sh:node` reference of its constraint on `ex:address` still
+resolves to `ex:AddressShape`, which meets the constraint of `ex:MyAddressShape` on `ex:postalCode`,
+so the service is classified as [=contained=].
+However, if the client would have fully discarded `ex:AddressShape` along with its relationship,
+the reference of `ex:PlaceShape` would not resolve, the constraint on `ex:address` would only be possible rather than met,
+and the service would then be wrongly classified as [=aligned=].
 
 <div class=example id="example-5">
 A user who provides addresses that only carry a street address looks for a [=data service=] that accepts them, such as the
@@ -785,13 +783,13 @@ ex:MyStreetShape a sh:NodeShape;
 </div>
 
 Given that role, the client disregards the `hydra:returns` relationship of `ex:geocoder` (i.e., `ex:PlaceShape`), and
-assesses its `hydra:expects` relationship in the opposite direction: `ex:AddressShape` is given to the algorithm as the
-[=input shape=], and `ex:MyStreetShape` as its only [=resource shape=].
-The required triple pattern on `ex:streetAddress` matches `ex:MyStreetShape`, but the one on `ex:postalCode` does not,
-and since `ex:MyStreetShape` is open, the service is classified as [=aligned=]: the provided addresses may lack the postal
-code that the geocoder requires.
-In the direction used with `hydra:expects`, `ex:MyStreetShape` would instead be the input, its required triple patterns,
-on `rdf:type` and `ex:streetAddress`, would match `ex:AddressShape`, and the service would be wrongly classified as [=contained=].
+assesses its `hydra:expects` relationship in the opposite direction: `ex:AddressShape` is the
+[=required shapes|required shape=], and `ex:MyStreetShape` the [=provided shapes|provided shape=]. Both target `ex:Address`.
+`ex:MyStreetShape` meets the constraint on `ex:streetAddress`, but says nothing about `ex:postalCode`, which it does not
+forbid either, so the service is classified as [=aligned=]: the provided addresses may lack the postal code that the
+geocoder requires.
+In the direction used with `hydra:expects`, `ex:MyStreetShape` would instead be the required shape, `ex:AddressShape`
+would meet its only constraint, on `ex:streetAddress`, and the service would be wrongly classified as [=contained=].
 
 # Discovery logical flow # {#logical-flow}
 
@@ -948,36 +946,41 @@ The shapes extracted for a candidate resource in step 3️⃣ are divided into <
     `dcat:Relationship` without such a role, form one more shape group, if there are any, since they describe the data of
     the resource as a whole.
 
-Role-based filtering ([[#roles]]) removes the shape groups whose role equals the given [=shape role=]. The algorithm assesses
-each remaining shape group on its own: a client must not give the shapes of different shape groups to the algorithm together,
+Role-based filtering ([[#roles]]) removes the shape groups whose role equals the given [=shape role=]. Each remaining shape
+group is assessed on its own: a client must not give the shapes of different shape groups to an algorithm together,
 since one input or output of a resource does not satisfy constraints that only several of them satisfy together
 (see [Example 6](#example-6)).
 
-Without a [=shape role=], with an [=input SPARQL query=], or with the shape role `hydra:expects`, the algorithm is applied
-once per shape group, with:
+With an [=input SPARQL query=], the client applies the [=query-shape subsumption algorithm=] once per shape group, with:
 
-- as [=input shape=] or [=input query=], the [=input SHACL shape=] or [=input SPARQL query=], respectively;
+- as [=input query=], the [=input SPARQL query=];
 - as [=resource shapes=], the shapes of the shape group; and
 - as [=available shapes=], all the shapes extracted for the candidate resource in step 3️⃣, including those removed by
     role-based filtering, together with the shapes that their `sh:node` references lead to.
 
-The result of the shape group is then the aggregate result of its [=subsumption result=].
+With an [=input SHACL shape=], the client applies the [=shape-shape subsumption algorithm=] once per shape group. The
+[=shape role=] decides the direction ([[#roles]]):
 
-With the shape role `hydra:returns`, the data that the user provides must satisfy the shapes of the candidate ([[#roles]]),
-so the algorithm is applied once per shape of each shape group, with:
+- without a shape role, or with the shape role `hydra:expects`, the data of the candidate must satisfy the input SHACL shape:
+    the input SHACL shape is the [=required shapes|required shape=], and the shapes of the shape group are the
+    [=provided shapes=];
+- with the shape role `hydra:returns`, the data that the user provides must satisfy the shapes of the candidate: the shapes
+    of the shape group are the required shapes, and the input SHACL shape is the provided shape.
 
-- as [=input shape=], that shape, whose `sh:node` references are resolved among all the shapes extracted for the candidate
-    resource in step 3️⃣, as above;
-- as its only [=resource shape=], the [=input SHACL shape=]; and
-- as [=available shapes=], the [=input SHACL shape=] and the shapes that it reaches through `sh:node` in the discovery request.
+The `sh:node` references of the input SHACL shape are resolved among the shapes of the discovery request, and those of the
+shapes of the candidate among all the shapes extracted for the candidate resource in step 3️⃣, as above. The [=hierarchy=]
+consists of the `rdfs:subClassOf` and `rdfs:subPropertyOf` statements of the retrieved catalogs and of the discovery request.
 
-The result of the shape group is then the least favourable aggregate result among its shapes, since the provided data must
-satisfy each of them.
+The result of a shape group is the aggregate result of its [=subsumption result=]. An input SHACL shape without
+[[SHACL]] targets applies to no node, so a client must not assign relevance with it ([[DISHACLED-SUBSUMPTION]]).
+With the shape role `hydra:returns`, a shape group none of whose shapes has SHACL targets yields no result, and is
+[=weakly rejected=]: nothing is known about the data it accepts.
 
 The <dfn>relevance degree</dfn> of a candidate resource is the most favourable result among its shape groups, according to the
 ordering of results in [[!DISHACLED-SUBSUMPTION]]: a resource is relevant as soon as one of its inputs or outputs is.
 A candidate resource without any shape group, such as a data service all of whose shapes were removed by role-based
-filtering, is [=rejected=], as the algorithm rejects an input for which there is no resource shape at all.
+filtering, is [=rejected=], as the [=query-shape subsumption algorithm=] rejects an input for which there is no resource
+shape at all.
 
 <div class=example id="example-6">
 A sensor hub publishes measurements and stations as two separate outputs.
